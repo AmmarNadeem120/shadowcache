@@ -1,0 +1,277 @@
+=== Timestamp & Host ===
+2027-01-01T05:51:52Z
+dcc-login-01
+san53
+dukeusers dscr all-dcc-users coursesf26ece685
+
+=== 1. Slurm User Associations (Accounts / Partitions / QOS / Limits) ===
+User|Account|Partition|QOS|MaxJobs|MaxTRES|MaxTRES|GrpTRES
+san53|coursesf26ece685||normal|400|||cpu=400,mem=1500000M
+
+=== 2. GPU Partitions & GRES Summary ===
+PARTITION                AVAIL  TIMELIMIT    NODES STATE      GRES                                     MEMORY    
+common*                  up     30-00:00:00  1     mix-       (null)                                   1031242   
+common*                  up     30-00:00:00  24    mix        (null)                                   515090+   
+common*                  up     30-00:00:00  29    mix        gpu:2080:4(S:0-1)                        772128+   
+common*                  up     30-00:00:00  2     mix        gpu:2080:3(S:0-1)                        643867+   
+common*                  up     30-00:00:00  12    alloc      (null)                                   515100+   
+common*                  up     30-00:00:00  12    alloc      gpu:2080:4(S:0-1)                        772135    
+common*                  up     30-00:00:00  1     alloc      gpu:2080:3(S:0-1)                        772135    
+common*                  up     30-00:00:00  5     idle       gpu:2080:4(S:0-1)                        772135    
+gpu-common               up     2-00:00:00   5     mix-       gpu:2080:4(S:0-1)                        385054+   
+gpu-common               up     2-00:00:00   3     mix-       gpu:5000_ada:8(S:0-1)                    1031235   
+gpu-common               up     2-00:00:00   1     mix-       gpu:2080:3(S:0-1)                        772130    
+gpu-common               up     2-00:00:00   9     mix-       gpu:a5000:1(S:0)                         122248    
+gpu-common               up     2-00:00:00   1     alloc      gpu:a5000:1(S:0)                         122248    
+scavenger                up     30-00:00:00  4     mix-       gpu:h200:8(S:0-1)                        2061362+  
+scavenger                up     30-00:00:00  1     mix-       gpu:h200:8(S:0-3)                        2063220   
+scavenger                up     30-00:00:00  2     comp       (null)                                   385063+   
+scavenger                up     30-00:00:00  1     comp       gpu:h200:8(S:0-1)                        2061172   
+scavenger                up     30-00:00:00  3     mix        (null)                                   385063+   
+scavenger                up     30-00:00:00  3     mix        gpu:h200:8(S:0-1)                        2061362+  
+scavenger                up     30-00:00:00  33    alloc      (null)                                   257106+   
+scavenger-gpu            up     7-00:00:00   1     mix-       gpu:6000_ada_generation:8(S:0-1)         1031235   
+scavenger-gpu            up     7-00:00:00   1     mix-       gpu:a6000:4(S:0-1)                       515108    
+scavenger-gpu            up     7-00:00:00   11    mix-       gpu:2080:4(S:0-1)                        385055+   
+scavenger-gpu            up     7-00:00:00   6     mix-       gpu:a5000:4(S:0-1)                       385065+   
+scavenger-gpu            up     7-00:00:00   1     mix-       gpu:5000_ada:1(S:0-11)                   119438    
+scavenger-gpu            up     7-00:00:00   1     mix-       gpu:a5000:2(S:0)                         239846    
+scavenger-gpu            up     7-00:00:00   1     mix-       gpu:6000_ada:4(S:0)                      515054    
+scavenger-gpu            up     7-00:00:00   3     mix-       gpu:5000_ada:1(S:0-9)                    119438    
+scavenger-gpu            up     7-00:00:00   1     mix-       gpu:5000_ada:1(S:0)                      122248    
+scavenger-gpu            up     7-00:00:00   1     mix-       gpu:a5000:1(S:0)                         122248    
+scavenger-gpu            up     7-00:00:00   1     mix-       gpu:5000_ada:4(S:0)                      515048    
+scavenger-gpu            up     7-00:00:00   1     mix        gpu:2080:2(S:0-1)                        385059    
+scavenger-gpu            up     7-00:00:00   7     mix        gpu:2080:4(S:0-1)                        385058+   
+scavenger-gpu            up     7-00:00:00   1     mix        gpu:6000_ada:4(S:0-1)                    515081    
+scavenger-gpu            up     7-00:00:00   1     idle       gpu:a5000:1(S:0)                         122248    
+scavenger-h200           up     7-00:00:00   4     mix-       gpu:h200:8(S:0-1)                        2061362+  
+scavenger-h200           up     7-00:00:00   1     mix-       gpu:h200:8(S:0-3)                        2063220   
+scavenger-h200           up     7-00:00:00   1     comp       gpu:h200:8(S:0-1)                        2061172   
+scavenger-h200           up     7-00:00:00   3     mix        gpu:h200:8(S:0-1)                        2061362+  
+allenlab-gpu             up     30-00:00:00  1     mix-       gpu:6000_ada_generation:8(S:0-1)         1031235   
+allenlab-gpu             up     30-00:00:00  1     idle       gpu:a6000:4(S:0-1)                       515108    
+biostat-gpu              up     7-00:00:00   1     mix        gpu:5000_ada:4(S:0)                      515054    
+biostat-gpu              up     7-00:00:00   1     mix        gpu:5000_ada:8(S:0-1)                    1031233   
+biostat-gpu              up     7-00:00:00   1     mix        gpu:a6000:2(S:0-1)                       515108    
+carlsonlab-gpu           up     30-00:00:00  1     mix-       gpu:a6000:4(S:0-1)                       515108    
+carlsonlab-gpu           up     30-00:00:00  2     mix-       gpu:2080:4(S:0-1)                        385055+   
+carlsonlab-gpu           up     30-00:00:00  1     mix        gpu:2080:2(S:0-1)                        385059    
+carlsonlab-gpu           up     30-00:00:00  1     idle       gpu:2080:4(S:0-1)                        385063    
+carlsonlab-gpu-low       up     30-00:00:00  1     mix-       gpu:a6000:4(S:0-1)                       515108    
+carlsonlab-gpu-low       up     30-00:00:00  2     mix-       gpu:2080:4(S:0-1)                        385055+   
+carlsonlab-gpu-low       up     30-00:00:00  1     mix        gpu:2080:2(S:0-1)                        385059    
+carlsonlab-gpu-low       up     30-00:00:00  1     idle       gpu:2080:4(S:0-1)                        385063    
+cellbio-dgx              up     30-00:00:00  1     mix        gpu:nvidia_a100-sxm4-80gb:8(S:1,3,5,7)   2059920   
+cellbio-dgx-low          up     30-00:00:00  1     mix        gpu:nvidia_a100-sxm4-80gb:8(S:1,3,5,7)   2059920   
+chsi                     up     30-00:00:00  4     mix        gpu:2080:4(S:0-1)                        772135    
+chsi                     up     30-00:00:00  1     alloc      gpu:2080:4(S:0-1)                        772135    
+chsi                     up     30-00:00:00  16    idle       gpu:2080:4(S:0-1)                        772135    
+chsi-gpu                 up     7-00:00:00   1     mix        gpu:2080:4(S:0-1)                        772135    
+chsi-gpu                 up     7-00:00:00   1     idle       gpu:2080:4(S:0-1)                        772135    
+chsi-high                up     30-00:00:00  3     mix        gpu:2080:4(S:0-1)                        772135    
+chsi-high                up     30-00:00:00  1     alloc      gpu:2080:4(S:0-1)                        772135    
+chsi-high                up     30-00:00:00  9     idle       gpu:2080:4(S:0-1)                        772135    
+coganlab-gpu             up     30-00:00:00  1     mix        gpu:5000_ada_generation:8(S:0-1)         1031232   
+dhvi-gpu                 up     30-00:00:00  1     idle       gpu:5000_ada:4(S:1)                      515054    
+dhvi-gpu                 up     30-00:00:00  1     idle       gpu:a6000:4(S:0-1)                       515096    
+dhvi-gpu                 up     30-00:00:00  1     idle       gpu:a5000:4(S:0-1)                       515108    
+dhvi-md-cryosparc        up     30-00:00:00  1     idle       gpu:2080:4(S:0-1)                        385058    
+dhvi-md-gpu              up     30-00:00:00  33    mix        gpu:2080:4(S:0-1)                        772128+   
+dhvi-md-gpu              up     30-00:00:00  2     mix        gpu:2080:3(S:0-1)                        643867+   
+dhvi-md-gpu              up     30-00:00:00  13    alloc      gpu:2080:4(S:0-1)                        772135    
+dhvi-md-gpu              up     30-00:00:00  1     alloc      gpu:2080:3(S:0-1)                        772135    
+dhvi-md-gpu              up     30-00:00:00  1     idle       gpu:5000_ada:8(S:0-1)                    1031232   
+dhvi-md-gpu              up     30-00:00:00  66    idle       gpu:2080:4(S:0-1)                        160290+   
+dhvi-md-gpu              up     30-00:00:00  4     idle       gpu:6000:4(S:0-1)                        385076    
+dhvi-md-gpu              up     30-00:00:00  1     idle       gpu:6000:3(S:0-1)                        385077    
+dhvi-md-gpu              up     30-00:00:00  1     idle       gpu:2080:3(S:0-1)                        191534    
+dhvi-md-ml               up     30-00:00:00  1     idle       gpu:h100:4(S:0-1)                        515135    
+dhvi-md-ml               up     30-00:00:00  1     idle       gpu:6000:4(S:0-1)                        385076    
+dhvi-strucbio-gpu        up     3-00:00:00   1     mix        gpu:2080:4(S:0-1)                        385055    
+dhvi-strucbio-gpu        up     3-00:00:00   8     idle       gpu:2080:4(S:0-1)                        385058+   
+dhvi-strucbio-gpu        up     3-00:00:00   7     idle       gpu:a5000:4(S:0-1)                       515106+   
+dhvi-strucbio-relion     up     30-00:00:00  2     mix-       gpu:2080:4(S:0-1)                        385055+   
+dhvi-strucbio-relion     up     30-00:00:00  3     mix-       gpu:a5000:4(S:0-1)                       515108    
+dmcshared                up     30-00:00:00  4     mix        gpu:2080:4(S:0-1)                        772135    
+dmcshared                up     30-00:00:00  1     alloc      gpu:2080:4(S:0-1)                        772135    
+dmcshared                up     30-00:00:00  16    idle       gpu:2080:4(S:0-1)                        772135    
+engelhardlab-gpu         up     30-00:00:00  2     mix        gpu:5000_ada:4(S:0-1)                    515098+   
+fanglab                  up     30-00:00:00  1     idle       gpu:a6000:4(S:0-1)                       515093    
+gehmlab-gpu              up     30-00:00:00  4     mix-       gpu:2080:4(S:0-1)                        385058    
+gehmlab-gpu              up     30-00:00:00  6     mix        gpu:2080:4(S:0-1)                        385058    
+h200-hp                  up     45-00:00:00  4     mix-       gpu:h200:8(S:0-1)                        2061362+  
+h200-hp                  up     45-00:00:00  1     mix-       gpu:h200:8(S:0-3)                        2063220   
+h200-hp                  up     45-00:00:00  1     comp       gpu:h200:8(S:0-1)                        2061172   
+h200-hp                  up     45-00:00:00  3     mix        gpu:h200:8(S:0-1)                        2061362+  
+h200-shared              up     2-00:00:00   4     mix-       gpu:h200:8(S:0-1)                        2061362+  
+h200-shared              up     2-00:00:00   1     mix-       gpu:h200:8(S:0-3)                        2063220   
+h200-shared              up     2-00:00:00   1     comp       gpu:h200:8(S:0-1)                        2061172   
+h200-shared              up     2-00:00:00   3     mix        gpu:h200:8(S:0-1)                        2061362+  
+honglab-gpu              up     7-00:00:00   1     mix-       gpu:5000_ada:1(S:0-11)                   119438    
+honglab-gpu              up     7-00:00:00   1     mix-       gpu:a5000:2(S:0)                         239846    
+lefkowitz-gpu            up     2-00:00:00   2     idle       gpu:a5000:4(S:0-1)                       385078    
+lefkowitz-gpu            up     2-00:00:00   2     idle       gpu:5000_ada:8(S:0-1)                    1031235   
+mainsahlab-gpu           up     30-00:00:00  1     idle       gpu:a5000:4(S:0-1)                       385065    
+majoroslab-gpu           up     30-00:00:00  1     mix-       gpu:6000_ada:4(S:0)                      515054    
+majoroslab-gpu           up     30-00:00:00  1     mix        gpu:6000_ada:4(S:0-1)                    515081    
+mastatlab                up     30-00:00:00  1     idle       gpu:a5000:4(S:0-1)                       385078    
+mism-gpu                 up     30-00:00:00  1     mix        gpu:6000_ada:8(S:0-1)                    1031193   
+mism-gpu                 up     30-00:00:00  2     idle       gpu:6000_ada:8(S:0-1)                    1031193   
+motesa-gpu               up     30-00:00:00  1     mix-       gpu:a5000:4(S:0-1)                       385077    
+pbenfeylab-gpu           up     30-00:00:00  1     idle       gpu:a5000:4(S:0-1)                       515108    
+pearsonlab               up     7-00:00:00   1     mix-       gpu:2080:4(S:0-1)                        385063    
+plusds-gpu               up     7-00:00:00   3     mix-       gpu:5000_ada:1(S:0-9)                    119438    
+plusds-gpu               up     7-00:00:00   2     mix-       gpu:2080:4(S:0-1)                        385058+   
+plusds-gpu               up     7-00:00:00   1     mix-       gpu:5000_ada:1(S:0)                      122248    
+plusds-gpu               up     7-00:00:00   1     mix-       gpu:a5000:1(S:0)                         122248    
+plusds-gpu               up     7-00:00:00   1     idle       gpu:a5000:1(S:0)                         122248    
+randleslab-gpu           up     30-00:00:00  1     alloc      gpu:a100:2(S:0-1)                        515100    
+randleslab-gpu           up     30-00:00:00  9     idle       gpu:a100:2(S:0-1)                        515097+   
+randleslab-ib            up     30-00:00:00  1     alloc      gpu:a100:2(S:0-1)                        515100    
+
+=== 3. High-End GPU Nodes (H200 / B200 / H100 / A100 / L40 / Blackwell) ===
+NODELIST                 PARTITION              STATE      CPUS  MEMORY     GRES                               
+dcc-allenlab-gpu-ferc-s- scavenger-gpu          mix-       112   1031235    gpu:6000_ada_generation:8(S:0-1)   
+dcc-allenlab-gpu-ferc-s- allenlab-gpu           mix-       112   1031235    gpu:6000_ada_generation:8(S:0-1)   
+dcc-allenlab-gpu-ferc-s- allenlab-gpu           idle       48    515108     gpu:a6000:4(S:0-1)                 
+dcc-biostat-gpu-ferc-s-g biostat-gpu            mix        48    515108     gpu:a6000:2(S:0-1)                 
+dcc-carlsonlab-gpu-ferc- scavenger-gpu          mix-       48    515108     gpu:a6000:4(S:0-1)                 
+dcc-carlsonlab-gpu-ferc- carlsonlab-gpu-low     mix-       48    515108     gpu:a6000:4(S:0-1)                 
+dcc-carlsonlab-gpu-ferc- carlsonlab-gpu         mix-       48    515108     gpu:a6000:4(S:0-1)                 
+dcc-cellbiology-dgx-01   cellbio-dgx            mix        256   2059920    gpu:nvidia_a100-sxm4-80gb:8(S:1,3,5
+dcc-cellbiology-dgx-01   cellbio-dgx-low        mix        256   2059920    gpu:nvidia_a100-sxm4-80gb:8(S:1,3,5
+dcc-dhvi-gpu-ferc-s-g36- dhvi-gpu               idle       48    515096     gpu:a6000:4(S:0-1)                 
+dcc-dhvi-md-gpu-ferc-s-o dhvi-md-gpu            idle       48    385076     gpu:6000:4(S:0-1)                  
+dcc-dhvi-md-gpu-ferc-s-o dhvi-md-gpu            idle       48    385076     gpu:6000:4(S:0-1)                  
+dcc-dhvi-md-gpu-ferc-s-o dhvi-md-gpu            idle       48    385076     gpu:6000:4(S:0-1)                  
+dcc-dhvi-md-gpu-ferc-s-o dhvi-md-gpu            idle       48    385077     gpu:6000:3(S:0-1)                  
+dcc-dhvi-md-gpu-ferc-s-o dhvi-md-gpu            idle       48    385076     gpu:6000:4(S:0-1)                  
+dcc-dhvi-md-ml-gpu-ferc- dhvi-md-ml             idle       112   515135     gpu:h100:4(S:0-1)                  
+dcc-dhvi-md-ml-gpu-ferc- dhvi-md-ml             idle       48    385076     gpu:6000:4(S:0-1)                  
+dcc-fanglab-gpu-ferc-s-g fanglab                idle       104   515093     gpu:a6000:4(S:0-1)                 
+dcc-h200-gpu-ferc-l-ac46 scavenger-h200         mix-       192   2061362    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-ac46 scavenger              mix-       192   2061362    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-ac46 h200-hp                mix-       192   2061362    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-ac46 h200-shared            mix-       192   2061362    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-ac46 scavenger-h200         mix        192   2061362    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-ac46 scavenger              mix        192   2061362    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-ac46 h200-hp                mix        192   2061362    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-ac46 h200-shared            mix        192   2061362    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-ac46 scavenger-h200         mix        192   2061362    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-ac46 scavenger              mix        192   2061362    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-ac46 h200-shared            mix        192   2061362    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-ac46 h200-hp                mix        192   2061362    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-ac46 scavenger-h200         comp       192   2061172    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-ac46 scavenger              comp       192   2061172    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-ac46 h200-shared            comp       192   2061172    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-ac46 h200-hp                comp       192   2061172    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- scavenger-h200         mix-       192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- scavenger              mix-       192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- h200-shared            mix-       192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- h200-hp                mix-       192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- scavenger-h200         mix        192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- scavenger              mix        192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- h200-shared            mix        192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- h200-hp                mix        192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- scavenger-h200         mix-       192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- scavenger              mix-       192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- h200-shared            mix-       192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- h200-hp                mix-       192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- scavenger-h200         mix-       192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- scavenger              mix-       192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- h200-shared            mix-       192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- h200-hp                mix-       192   2063220    gpu:h200:8(S:0-1)                  
+dcc-h200-gpu-ferc-l-e36- scavenger-h200         mix-       192   2063220    gpu:h200:8(S:0-3)                  
+dcc-h200-gpu-ferc-l-e36- scavenger              mix-       192   2063220    gpu:h200:8(S:0-3)                  
+dcc-h200-gpu-ferc-l-e36- h200-shared            mix-       192   2063220    gpu:h200:8(S:0-3)                  
+dcc-h200-gpu-ferc-l-e36- h200-hp                mix-       192   2063220    gpu:h200:8(S:0-3)                  
+dcc-majoroslab-gpu-ferc- majoroslab-gpu         mix        104   515081     gpu:6000_ada:4(S:0-1)              
+dcc-majoroslab-gpu-ferc- scavenger-gpu          mix        104   515081     gpu:6000_ada:4(S:0-1)              
+dcc-majoroslab-gpu-ferc- majoroslab-gpu         mix-       104   515054     gpu:6000_ada:4(S:0)                
+dcc-majoroslab-gpu-ferc- scavenger-gpu          mix-       104   515054     gpu:6000_ada:4(S:0)                
+dcc-mism-gpu-ferc-g-i36- mism-gpu               mix        96    1031193    gpu:6000_ada:8(S:0-1)              
+dcc-mism-gpu-ferc-g-i36- mism-gpu               idle       96    1031193    gpu:6000_ada:8(S:0-1)              
+dcc-mism-gpu-ferc-g-i36- mism-gpu               idle       96    1031193    gpu:6000_ada:8(S:0-1)              
+dcc-randleslab-gpu-ferc- randleslab-gpu         idle       96    515097     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib          idle       96    515097     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-low      idle       96    515097     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-high     idle       96    515097     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-gpu         idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib          idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-low      idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-high     idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-gpu         alloc      96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib          alloc      96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-low      alloc      96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-high     alloc      96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-gpu         idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib          idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-low      idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-high     idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-gpu         idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib          idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-low      idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-high     idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-gpu         idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib          idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-low      idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-high     idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-gpu         idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib          idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-low      idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-high     idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-gpu         idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib          idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-low      idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-high     idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-gpu         idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib          idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-low      idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-high     idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-gpu         idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib          idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-low      idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-randleslab-gpu-ferc- randleslab-ib-high     idle       96    515100     gpu:a100:2(S:0-1)                  
+dcc-singhlab-gpu-ferc-g- singhlab-gpu           mix        128   1031384    gpu:a6000:8(S:0-1)                 
+dcc-singhlab-gpu-ferc-s- singhlab-gpu           idle       112   1031231    gpu:6000_ada:8(S:0-1)              
+dcc-tdunn-gpu-ferc-s-g36 tdunn-gpu              mix-       48    515108     gpu:a6000:4(S:0-1)                 
+dcc-tdunn-gpu-ferc-s-i36 tdunn-gpu              mix        48    515108     gpu:nvidia_rtx_a6000:3(S:0-1)      
+dcc-ultrasound-gpu-ferc- ultrasound-gpu         mix        112   1031233    gpu:6000_ada:8(S:0-1)              
+dcc-wengerlab-gpu-ferc-g wengerlab-gpu          mix-       104   515054     gpu:6000_ada:4(S:0-1)              
+dcc-yaolab-gpu-ferc-s-ab yaolab                 mix        112   1031235    gpu:6000_ada:8(S:0-1)              
+
+=== 4. Storage & Scratch Quotas ===
+Filesystem                                               Size  Used Avail Use% Mounted on
+oit-nas-fe13.dscr.duke.local:/ifs/oit-nas-fe13/hpc-home   25G     0   25G   0% /hpc/home
+vast.oit-vast-01.oit.duke.edu:/vwork                     950T  877T   74T  93% /work
+rcgroups-nas-fe13.dscr.duke.local:/ifs/rcgroups          250G   38G  213G  15% /hpc/group
+
+=== 5. Software Environment & Modules ===
+/usr/bin/python3
+/usr/bin/apptainer
+/usr/bin/singularity
+/usr/bin/git
+Python 3.9.25
+--- module avail cuda ---
+/opt/apps/modulefiles:
+CUDA/8.0
+CUDA/9.0
+CUDA/9.1
+CUDA/10.0
+CUDA/10.1
+CUDA/10.1-rhel8
+CUDA/10.2
+CUDA/10.2-rhel8
+CUDA/11.0
+CUDA/11.4
+cuda/11.8
+CUDA/12.4
+CUDA/12.8
+CUDA/13.3
+--- module avail python ---
+/opt/apps/modulefiles:
+Python/2.7.11
+
+=== 6. HuggingFace API Reachability ===
+HF_OK gated= False
