@@ -44,6 +44,8 @@ source "$WORK_ROOT/.venvs/shadowcache/bin/activate"
 
 export HF_HOME="$WORK_ROOT/hf_cache"
 export TOKENIZERS_PARALLELISM=false
+export FLASHINFER_WORKSPACE_BASE="$WORK_ROOT/flashinfer_cache"
+mkdir -p "$FLASHINFER_WORKSPACE_BASE"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export PYTHONPATH="$PWD:${PYTHONPATH:-}"
 
@@ -52,7 +54,7 @@ JOB_OFFSET=$(( ${SLURM_JOB_ID:-100} % 1000 ))
 VLLM_PORT=$(( 18000 + JOB_OFFSET * 2 ))
 PROXY_PORT=$(( VLLM_PORT + 1 ))
 
-KV_BLOCKS=$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 16 --concurrency 4)
+KV_BLOCKS=$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 64 --concurrency 4)
 echo "=== Launching stock vLLM for $MODEL (FP8) on single-node 8x H200 (1,128 GB, TP=8), kv_blocks=$KV_BLOCKS ==="
 
 vllm serve "$MODEL" \
@@ -63,6 +65,7 @@ vllm serve "$MODEL" \
   --tokenizer-mode mistral \
   --config-format mistral \
   --load-format mistral \
+  --kernel-config '{"enable_flashinfer_autotune": false}' \
   --max-model-len 20480 \
   --gpu-memory-utilization 0.90 \
   > "$VLLM_LOG" 2>&1 &

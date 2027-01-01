@@ -9,7 +9,7 @@
 #SBATCH --error=logs/sc_ms4_119b_%j.err
 
 set -euo pipefail
-OUT_DIR="results/mistral_small4_119b"
+OUT_DIR="results/mistral_small4_119b_cp4"
 mkdir -p logs "$OUT_DIR" "/usr/project/xtmp/$USER/hf_cache"
 
 VLLM_LOG="logs/vllm_ms4_${SLURM_JOB_ID:-local}.log"
@@ -57,7 +57,7 @@ vllm serve "$MODEL" \
   --host 127.0.0.1 --port "$VLLM_PORT" \
   --tensor-parallel-size 1 \
   --enable-prefix-caching \
-  --num-gpu-blocks-override "$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 16 --concurrency 4)" \
+  --num-gpu-blocks-override "$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 64 --concurrency 4)" \
   --tokenizer-mode mistral \
   --config-format mistral \
   --load-format mistral \

@@ -83,7 +83,7 @@ vllm serve "$MODEL" \
   --pipeline-parallel-size 2 \
   --enable-expert-parallel \
   --enable-prefix-caching \
-  --num-gpu-blocks-override "$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 16 --concurrency 4)" \
+  --num-gpu-blocks-override "$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 64 --concurrency 4)" \
   --load-format mistral \
   --config-format mistral \
   --tokenizer-mode mistral \

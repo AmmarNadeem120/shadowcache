@@ -44,6 +44,8 @@ source "$WORK_ROOT/.venvs/shadowcache/bin/activate"
 
 export HF_HOME="$WORK_ROOT/hf_cache"
 export TOKENIZERS_PARALLELISM=false
+export FLASHINFER_WORKSPACE_BASE="$WORK_ROOT/flashinfer_cache"
+mkdir -p "$FLASHINFER_WORKSPACE_BASE"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export PYTHONPATH="$PWD:${PYTHONPATH:-}"
 
@@ -63,6 +65,7 @@ vllm serve "$MODEL" \
   --tokenizer-mode mistral \
   --config-format mistral \
   --load-format mistral \
+  --kernel-config '{"enable_flashinfer_autotune": false}' \
   --max-model-len 20480 \
   --gpu-memory-utilization 0.92 \
   > "$VLLM_LOG" 2>&1 &
