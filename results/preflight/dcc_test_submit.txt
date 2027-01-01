@@ -1,12 +1,52 @@
-=== DCC H200 Submission: 2027-01-01T06:08:58Z ===
-Testing partition=scavenger-h200 with scripts/slurm/test_dcc_h200.sbatch ...
+=== DCC Partition Probe & Submission: 2027-01-01T06:12:47Z ===
+--- Partition AllowAccounts / AllowGroups ---
+>>> scavenger
+PartitionName=scavenger
+   AllowGroups=ALL AllowAccounts=ALL AllowQos=ALL
+   MaxNodes=UNLIMITED MaxTime=30-00:00:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED
+   State=UP TotalCPUs=5008 TotalNodes=47 SelectTypeParameters=NONE
+   TRES=cpu=5008,mem=41981860M,node=47,billing=5008,gres/gpu=72,gres/gpu:h200=72
+>>> scavenger-h200
+PartitionName=scavenger-h200
+   AllowGroups=ALL AllowAccounts=ALL AllowQos=normal
+   MaxNodes=UNLIMITED MaxTime=7-00:00:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED
+   State=UP TotalCPUs=1728 TotalNodes=9 SelectTypeParameters=NONE
+   TRES=cpu=1728,mem=18561358M,node=9,billing=1728,gres/gpu=72,gres/gpu:h200=72
+>>> h200-shared
+PartitionName=h200-shared
+   AllowGroups=ALL AllowAccounts=ALL DenyQos=normal,interactive,scavenger
+   MaxNodes=UNLIMITED MaxTime=2-00:00:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED
+   State=UP TotalCPUs=1728 TotalNodes=9 SelectTypeParameters=NONE
+   TRES=cpu=1728,mem=18561358M,node=9,billing=72,gres/gpu=72,gres/gpu:h200=72
+   TRESBillingWeights=CPU=0,Mem=0,GRES/gpu=1.0
+>>> scavenger-gpu
+PartitionName=scavenger-gpu
+   AllowGroups=ALL AllowAccounts=ALL AllowQos=normal,interactive
+   MaxNodes=UNLIMITED MaxTime=7-00:00:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED
+   State=UP TotalCPUs=2646 TotalNodes=38 SelectTypeParameters=NONE
+   TRES=cpu=2646,mem=14709631M,node=38,billing=2646,gres/gpu=131,gres/gpu:2080=74,gres/gpu:5000_ada=9,gres/gpu:6000_ada=8,gres/gpu:a5000=28,gres/gpu:a6000=4
+>>> gpu-common
+PartitionName=gpu-common
+   AllowGroups=ALL DenyAccounts=dukemotorsports,coursesf26env514,coursesf26cbb914,coursesf26ece685,coursesf26env751,coursesf26ids798,coursesf26ece365 AllowQos=normal,interactive
+   MaxNodes=UNLIMITED MaxTime=2-00:00:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED
+   State=UP TotalCPUs=1008 TotalNodes=19 SelectTypeParameters=NONE
+   TRES=cpu=1008,mem=7013606M,node=19,billing=1008,gres/gpu=57,gres/gpu:2080=23,gres/gpu:5000_ada=24,gres/gpu:a5000=10
+
+--- Testing H200 submission on partition=scavenger ---
+Trying sbatch --partition=scavenger scripts/slurm/test_dcc_h200.sbatch ...
+REJECTED (scavenger): sbatch: error: QOSMaxGRESPerJob
+sbatch: error: Batch job submission failed: Job violates accounting/QOS policy (job submit limit, user's size and/or time limits)
+Trying sbatch --partition=scavenger-h200 scripts/slurm/test_dcc_h200.sbatch ...
 REJECTED (scavenger-h200): sbatch: error: Account 'coursesf26ece685' is not permitted on partition 'scavenger-h200'
 sbatch: error: Batch job submission failed: Unspecified error
-Testing partition=h200-shared with scripts/slurm/test_dcc_h200.sbatch ...
+Trying sbatch --partition=h200-shared scripts/slurm/test_dcc_h200.sbatch ...
 REJECTED (h200-shared): sbatch: error: Account 'coursesf26ece685' is not permitted on partition 'h200-shared'
 sbatch: error: Batch job submission failed: Unspecified error
-No H200 partition accepted account coursesf26ece685; dumping partition configs:
-too many arguments for keyword:show
+
+--- Testing dry-run (--test-only) on scavenger-gpu & gpu-common ---
+sbatch: Job 65441901 to start at 2027-01-01T06:06:47 a using 1 processors on nodes dcc-majoroslab-gpu-ferc-a-r32-34 in partition scavenger-gpu
+sbatch: Job 65441902 to start at 2027-01-01T09:21:26 a using 1 processors on nodes dcc-carlsonlab-gpu-ferc-s-h36-15 in partition scavenger-gpu
+allocation failure: Invalid account or account/partition combination specified
 
 === squeue -u san53 ===
      JOBID        PARTITION                 NAME    STATE       TIME  NODES     NODELIST(REASON)
