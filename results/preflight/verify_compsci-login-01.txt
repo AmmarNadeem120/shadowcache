@@ -1,0 +1,191 @@
+=== ShadowCache Run Audit: 2027-01-01T13:23:32Z on compsci-login-01 ===
+
+=== 1. Active & Pending ShadowCache Jobs ===
+     JOBID      PARTITION               NAME    STATE       TIME  NODES            TRES_PER_NODE           START_TIME   NODELIST(REASON)
+  14467830    compsci-gpu        sc_ml3_675b  PENDING       0:00      2  gres/gpu:rtx_pro_6000:4  2027-01-02T15:29:14 (QOSMaxGRESPerUser
+  14467831    compsci-gpu      sc_ml4_1t_8bw  PENDING       0:00      2  gres/gpu:rtx_pro_6000:4  2027-01-02T15:29:14 (QOSMaxGRESPerUser
+  14467108    compsci-gpu        rdg-ml-real  RUNNING    9:07:37      1  gres/gpu:rtx_pro_6000:1  2026-12-31T23:15:55 compsci-cluster-fitz-48
+  14467107    compsci-gpu       rdg-ml-match  RUNNING    9:32:58      1  gres/gpu:rtx_pro_6000:1  2026-12-31T22:50:34 compsci-cluster-fitz-47
+
+=== 2. Job Config Audit (scontrol show job for sc_* jobs) ===
+>>> Job 14467830
+JobId=14467830 JobName=sc_ml3_675b
+   JobState=PENDING Reason=QOSMaxGRESPerUser Dependency=(null)
+   RunTime=00:00:00 TimeLimit=12:00:00 TimeMin=N/A
+   StartTime=2027-01-02T15:29:14 EndTime=2027-01-03T03:29:14 Deadline=N/A
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=
+   ReqTRES=cpu=32,mem=200G,node=2,billing=32,gres/gpu=8,gres/gpu:rtx_pro_6000=8
+   AllocTRES=(null)
+   Command=/home/users/san53/shadowcache/scripts/slurm/run_mistral_large3_675b_2node.sbatch
+>>> Job 14467831
+JobId=14467831 JobName=sc_ml4_1t_8bw
+   JobState=PENDING Reason=QOSMaxGRESPerUser Dependency=(null)
+   RunTime=00:00:00 TimeLimit=12:00:00 TimeMin=N/A
+   StartTime=2027-01-02T15:29:14 EndTime=2027-01-03T03:29:14 Deadline=N/A
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=
+   ReqTRES=cpu=32,mem=200G,node=2,billing=32,gres/gpu=8,gres/gpu:rtx_pro_6000=8
+   AllocTRES=(null)
+   Command=/home/users/san53/shadowcache/scripts/slurm/run_mistral_large4_1t_2node.sbatch
+
+=== 3. HF Weight Cache Footprint (/usr/project/xtmp/san53/hf_cache) ===
+11M	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Large-3-675B-Instruct-2512-NVFP4
+9.6M	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Large-4-1T-A52B-NVFP4
+240K	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Nemo-Instruct-2407
+260K	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Small-24B-Instruct-2501
+5.1M	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Small-4-119B-2603-NVFP4
+5.0M	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--NemoChonk-Nano-95B-A7B-Preview
+
+=== 4. Background Prefetch Status ===
+(no active snapshot_download process)
+--- Tail of /usr/project/xtmp/san53/prefetch_csl.log ---
+Fetching 44 files:  68%|██████▊   | 30/44 [35:41<09:05, 38.93s/it]
+Fetching 44 files:  70%|███████   | 31/44 [35:41<06:21, 29.37s/it]
+Fetching 44 files:  73%|███████▎  | 32/44 [35:43<04:23, 21.99s/it]
+Fetching 44 files:  75%|███████▌  | 33/44 [35:43<02:56, 16.07s/it]
+Fetching 44 files:  77%|███████▋  | 34/44 [35:43<01:56, 11.63s/it]
+Fetching 44 files:  80%|███████▉  | 35/44 [35:45<01:19,  8.82s/it]
+Fetching 44 files:  82%|████████▏ | 36/44 [35:47<00:55,  6.94s/it]
+Fetching 44 files:  84%|████████▍ | 37/44 [35:48<00:36,  5.26s/it]
+Fetching 44 files:  86%|████████▋ | 38/44 [36:13<01:06, 11.04s/it]
+Fetching 44 files:  89%|████████▊ | 39/44 [41:18<08:10, 98.02s/it]
+Fetching 44 files:  91%|█████████ | 40/44 [41:21<04:39, 69.84s/it]
+Fetching 44 files:  93%|█████████▎| 41/44 [41:24<02:29, 49.79s/it]
+Fetching 44 files:  95%|█████████▌| 42/44 [41:27<01:12, 36.05s/it]
+Fetching 44 files:  98%|█████████▊| 43/44 [41:28<00:25, 25.30s/it]
+Fetching 44 files: 100%|██████████| 44/44 [41:28<00:00, 56.55s/it]
+
+=== 5. Latest vLLM & Benchmark Log Tails ===
+--- logs/sc_ms4_119b_14469855.out (last 20 lines) ---
+[s=43 doc_lfu         ] wall= 11.38s | p95=  429.7ms | sem= 46.0% | kv= 99.7% | uncached=     5143 | F1=0.747 | HHI=0.281 | J= 3404.9
+[s=43 direct_only     ] wall= 10.11s | p95=  421.4ms | sem= 52.3% | kv= 99.7% | uncached=     4674 | F1=0.770 | HHI=0.211 | J= 3036.1
+[s=43 shadowcache     ] wall= 10.29s | p95=  434.7ms | sem= 53.3% | kv= 99.7% | uncached=     4627 | F1=0.770 | HHI=0.219 | J= 3081.9
+[s=44 bypass          ] wall= 21.60s | p95=  500.9ms | sem=  0.0% | kv= 99.7% | uncached=    10789 | F1=0.736 | HHI=0.000 | J= 6472.2
+[s=44 lfu             ] wall= 11.35s | p95=  416.1ms | sem= 47.7% | kv= 99.7% | uncached=     5997 | F1=0.711 | HHI=0.195 | J= 3411.3
+[s=44 doc_lfu         ] wall= 12.48s | p95=  435.1ms | sem= 42.3% | kv= 99.7% | uncached=     6450 | F1=0.740 | HHI=0.273 | J= 3730.9
+[s=44 direct_only     ] wall= 11.36s | p95=  411.6ms | sem= 46.3% | kv= 99.7% | uncached=     5967 | F1=0.710 | HHI=0.188 | J= 3392.0
+[s=44 shadowcache     ] wall= 11.05s | p95=  416.7ms | sem= 49.0% | kv= 99.7% | uncached=     5756 | F1=0.695 | HHI=0.195 | J= 3306.9
+
+Saved results to results/mistral_small4_119b/bench_mistralai_Mistral-Small-4-119B-2603-NVFP4_narrativeqa_predictable_sequences_s42_43_44.csv and results/mistral_small4_119b/bench_mistralai_Mistral-Small-4-119B-2603-NVFP4_narrativeqa_predictable_sequences_s42_43_44.json
+[main e3e14cd] Results: Mistral-Small-4-119B (job 14469855, rc=0)
+ 6 files changed, 763 insertions(+)
+ create mode 100644 results/mistral_small4_119b/bench_mistralai_Mistral-Small-4-119B-2603-NVFP4_narrativeqa_predictable_sequences_s42_43_44.csv
+ create mode 100644 results/mistral_small4_119b/bench_mistralai_Mistral-Small-4-119B-2603-NVFP4_narrativeqa_predictable_sequences_s42_43_44.json
+ create mode 100644 results/mistral_small4_119b/bench_stdout_14469855.log
+ create mode 100644 results/mistral_small4_119b/gpu_info_14469855.csv
+ create mode 100644 results/mistral_small4_119b/run_status_14469855.txt
+ create mode 100644 results/mistral_small4_119b/vllm_tail_14469855.log
+Current branch main is up to date.
+[git_sync_results] Pushed 'Results: Mistral-Small-4-119B (job 14469855, rc=0)' to origin/main.
+--- logs/vllm_ms4_14469855.log (last 20 lines) ---
+(APIServer pid=465216) INFO 01-01 07:04:04 [core_client.py:841] [shutdown] MPClient: stopping engine manager
+(APIServer pid=465216) INFO 01-01 07:04:04 [utils.py:753] [shutdown] Process manager: send sigterm to process EngineCore
+(APIServer pid=465216) WARNING 01-01 07:04:04 [utils.py:773] [shutdown] Process manager: force killing remaining processes count=1
+(APIServer pid=465216) WARNING 01-01 07:04:04 [utils.py:778] [shutdown] Process manager: force killing remaining process EngineCore pid 465390
+(EngineCore pid=465390) INFO 01-01 07:04:04 [core.py:1752] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=465390) INFO 01-01 07:04:04 [core.py:1982] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=465390) INFO 01-01 07:04:04 [core.py:2015] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=465390) INFO 01-01 07:04:04 [core.py:1800] [shutdown] EngineCore: exiting busy loop
+(APIServer pid=465216) INFO 01-01 07:04:04 [core_client.py:843] [shutdown] MPClient: engine manager stopped
+(APIServer pid=465216) INFO 01-01 07:04:04 [core_client.py:844] [shutdown] MPClient: cleaning up background resources
+(APIServer pid=465216) INFO 01-01 07:04:04 [core_client.py:846] [shutdown] MPClient: complete
+(APIServer pid=465216) INFO 01-01 07:04:04 [async_llm.py:993] Engine core gone during shutdown; output handler exiting
+(APIServer pid=465216) INFO 01-01 07:04:04 [launcher.py:311] [shutdown] API server: engine client stopped
+(APIServer pid=465216) INFO 01-01 07:04:04 [launcher.py:318] [shutdown] API server: signalling HTTP server shutdown
+(APIServer pid=465216) INFO 01-01 07:04:04 [launcher.py:341] [shutdown] API server: shutting down FastAPI HTTP server
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+/home/users/san53/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+--- results/mistral_small4_119b/bench_stdout_14469855.log (last 20 lines) ---
+/home/users/san53/shadowcache/shadowcache/embedder.py:77: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  self.dim = int(self._model.get_sentence_embedding_dimension() or 384)
+[NarrativeQA] Loaded 8 docs (mean_chars=48118, q_per_doc=4)
+[s=42 bypass          ] wall= 21.57s | p95=  487.6ms | sem=  0.0% | kv= 99.7% | uncached=    12601 | F1=0.727 | HHI=0.000 | J= 6449.3
+[s=42 lfu             ] wall= 15.90s | p95=  615.4ms | sem= 45.3% | kv= 99.7% | uncached=     6965 | F1=0.721 | HHI=0.164 | J= 3787.8
+[s=42 doc_lfu         ] wall= 11.74s | p95=  380.7ms | sem= 43.7% | kv= 99.7% | uncached=     6876 | F1=0.721 | HHI=0.227 | J= 3515.5
+[s=42 direct_only     ] wall= 11.84s | p95=  418.5ms | sem= 45.7% | kv= 99.7% | uncached=     6949 | F1=0.718 | HHI=0.164 | J= 3525.7
+[s=42 shadowcache     ] wall= 11.54s | p95=  385.3ms | sem= 46.3% | kv= 99.7% | uncached=     6851 | F1=0.719 | HHI=0.164 | J= 3462.4
+[s=43 bypass          ] wall= 21.37s | p95=  498.6ms | sem=  0.0% | kv= 99.7% | uncached=    11890 | F1=0.749 | HHI=0.000 | J= 6397.4
+[s=43 lfu             ] wall= 11.07s | p95=  419.8ms | sem= 49.7% | kv= 99.7% | uncached=     5385 | F1=0.733 | HHI=0.188 | J= 3304.6
+[s=43 doc_lfu         ] wall= 11.38s | p95=  429.7ms | sem= 46.0% | kv= 99.7% | uncached=     5143 | F1=0.747 | HHI=0.281 | J= 3404.9
+[s=43 direct_only     ] wall= 10.11s | p95=  421.4ms | sem= 52.3% | kv= 99.7% | uncached=     4674 | F1=0.770 | HHI=0.211 | J= 3036.1
+[s=43 shadowcache     ] wall= 10.29s | p95=  434.7ms | sem= 53.3% | kv= 99.7% | uncached=     4627 | F1=0.770 | HHI=0.219 | J= 3081.9
+[s=44 bypass          ] wall= 21.60s | p95=  500.9ms | sem=  0.0% | kv= 99.7% | uncached=    10789 | F1=0.736 | HHI=0.000 | J= 6472.2
+[s=44 lfu             ] wall= 11.35s | p95=  416.1ms | sem= 47.7% | kv= 99.7% | uncached=     5997 | F1=0.711 | HHI=0.195 | J= 3411.3
+[s=44 doc_lfu         ] wall= 12.48s | p95=  435.1ms | sem= 42.3% | kv= 99.7% | uncached=     6450 | F1=0.740 | HHI=0.273 | J= 3730.9
+[s=44 direct_only     ] wall= 11.36s | p95=  411.6ms | sem= 46.3% | kv= 99.7% | uncached=     5967 | F1=0.710 | HHI=0.188 | J= 3392.0
+[s=44 shadowcache     ] wall= 11.05s | p95=  416.7ms | sem= 49.0% | kv= 99.7% | uncached=     5756 | F1=0.695 | HHI=0.195 | J= 3306.9
+
+Saved results to results/mistral_small4_119b/bench_mistralai_Mistral-Small-4-119B-2603-NVFP4_narrativeqa_predictable_sequences_s42_43_44.csv and results/mistral_small4_119b/bench_mistralai_Mistral-Small-4-119B-2603-NVFP4_narrativeqa_predictable_sequences_s42_43_44.json
+--- logs/sc_ms4_119b_14469648.out (last 20 lines) ---
+name, memory.total [MiB], power.limit [W]
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 97887 MiB, 300.00 W
+ERROR: Unable to locate a modulefile for 'cuda/cuda-13.0'
+ERROR: Unable to locate a modulefile for 'cuda/13.0'
+=== Launching stock vLLM for mistralai/Mistral-Small-4-119B-2603-NVFP4 on 1x Blackwell (96GB) ===
+Waiting for vLLM /health on port 19296...
+[main cdc465a] Results: Mistral-Small-4-119B (job 14469648, rc=1)
+ 3 files changed, 219 insertions(+)
+ create mode 100644 results/mistral_small4_119b/gpu_info_14469648.csv
+ create mode 100644 results/mistral_small4_119b/run_status_14469648.txt
+ create mode 100644 results/mistral_small4_119b/vllm_tail_14469648.log
+Current branch main is up to date.
+[git_sync_results] Pushed 'Results: Mistral-Small-4-119B (job 14469648, rc=1)' to origin/main.
+--- logs/vllm_ms4_14469648.log (last 20 lines) ---
+
+[AutoTuner]: Tuning trtllm::fused_moe::gemm1:  86%|████████▌ | 18/21 [08:31<01:25, 28.48s/profile]2027-01-01 06:37:36,173 - INFO - autotuner.py:3991 - flashinfer.jit: [Autotuner]: Skipped 17 unsupported tactic(s) for trtllm::fused_moe::gemm1 (enable debug logs to see details)
+
+[AutoTuner]: Tuning trtllm::fused_moe::gemm1:  90%|█████████ | 19/21 [09:00<00:57, 28.54s/profile]2027-01-01 06:38:05,050 - INFO - autotuner.py:3991 - flashinfer.jit: [Autotuner]: Skipped 17 unsupported tactic(s) for trtllm::fused_moe::gemm1 (enable debug logs to see details)
+
+[AutoTuner]: Tuning trtllm::fused_moe::gemm1:  95%|█████████▌| 20/21 [09:29<00:28, 28.64s/profile]2027-01-01 06:38:33,783 - INFO - autotuner.py:3991 - flashinfer.jit: [Autotuner]: Skipped 17 unsupported tactic(s) for trtllm::fused_moe::gemm1 (enable debug logs to see details)
+
+[AutoTuner]: Tuning trtllm::fused_moe::gemm1: 100%|██████████| 21/21 [09:58<00:00, 28.67s/profile]
+[AutoTuner]: Tuning trtllm::fused_moe::gemm1: 100%|██████████| 21/21 [09:58<00:00, 28.48s/profile]
+
+[AutoTuner]: Tuning trtllm::fused_moe::gemm2:   0%|          | 0/21 [00:00<?, ?profile/s]2027-01-01 06:39:29,679 - INFO - autotuner.py:3991 - flashinfer.jit: [Autotuner]: Skipped 33 unsupported tactic(s) for trtllm::fused_moe::gemm2 (enable debug logs to see details)
+
+[AutoTuner]: Tuning trtllm::fused_moe::gemm2:   5%|▍         | 1/21 [00:55<18:37, 55.89s/profile]2027-01-01 06:40:25,629 - INFO - autotuner.py:3991 - flashinfer.jit: [Autotuner]: Skipped 33 unsupported tactic(s) for trtllm::fused_moe::gemm2 (enable debug logs to see details)
+
+[AutoTuner]: Tuning trtllm::fused_moe::gemm2:  10%|▉         | 2/21 [01:51<17:42, 55.92s/profile]2027-01-01 06:41:21,409 - INFO - autotuner.py:3991 - flashinfer.jit: [Autotuner]: Skipped 33 unsupported tactic(s) for trtllm::fused_moe::gemm2 (enable debug logs to see details)
+
+[AutoTuner]: Tuning trtllm::fused_moe::gemm2:  14%|█▍        | 3/21 [02:47<16:45, 55.86s/profile]2027-01-01 06:42:17,402 - INFO - autotuner.py:3991 - flashinfer.jit: [Autotuner]: Skipped 33 unsupported tactic(s) for trtllm::fused_moe::gemm2 (enable debug logs to see details)
+
+[AutoTuner]: Tuning trtllm::fused_moe::gemm2:  19%|█▉        | 4/21 [03:43<15:50, 55.91s/profile](APIServer pid=107932) INFO 01-01 06:43:10 [utils.py:753] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=108063) INFO 01-01 06:43:10 [core.py:1752] [shutdown] EngineCore: trigger received signal=SIGTERM
+--- logs/sc_ms4_119b_14469594.out (last 20 lines) ---
+name, memory.total [MiB], power.limit [W]
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 97887 MiB, 300.00 W
+ERROR: Unable to locate a modulefile for 'cuda/cuda-13.0'
+ERROR: Unable to locate a modulefile for 'cuda/13.0'
+=== Launching stock vLLM for mistralai/Mistral-Small-4-119B-2603-NVFP4 on 1x Blackwell (96GB) ===
+Waiting for vLLM /health on port 19188...
+[main 1b67221] Results: Mistral-Small-4-119B (job 14469594, rc=1)
+ 3 files changed, 303 insertions(+)
+ create mode 100644 results/mistral_small4_119b/gpu_info_14469594.csv
+ create mode 100644 results/mistral_small4_119b/run_status_14469594.txt
+ create mode 100644 results/mistral_small4_119b/vllm_tail_14469594.log
+Current branch main is up to date.
+[git_sync_results] Pushed 'Results: Mistral-Small-4-119B (job 14469594, rc=1)' to origin/main.
+
+=== 6. Saved CSV/JSON Result Files ===
+4223808316      4 -rw-r--r--   1 san53    oitusers      119 Jan  1 03:51 results/mistral_small4_119b/gpu_info_14467828.csv
+4223808317      4 -rw-r--r--   1 san53    oitusers       87 Jan  1 03:51 results/mistral_small4_119b/run_status_14467828.txt
+4219364821      4 -rw-r--r--   1 san53    oitusers      119 Jan  1 04:08 results/mistral_small4_119b/gpu_info_14469137.csv
+4219364834      4 -rw-r--r--   1 san53    oitusers       87 Jan  1 04:08 results/mistral_small4_119b/run_status_14469137.txt
+4223828193      4 -rw-r--r--   1 san53    oitusers      119 Jan  1 04:12 results/mistral_small4_119b/gpu_info_14469170.csv
+4219371507      4 -rw-r--r--   1 san53    oitusers       87 Jan  1 04:16 results/mistral_small4_119b/run_status_14469170.txt
+4219360028      4 -rw-r--r--   1 san53    oitusers      119 Jan  1 05:08 results/mistral_small4_119b/gpu_info_14469232.csv
+4219360029      4 -rw-r--r--   1 san53    oitusers       87 Jan  1 05:08 results/mistral_small4_119b/run_status_14469232.txt
+4215588232      4 -rw-r--r--   1 san53    oitusers      119 Jan  1 05:28 results/mistral_small4_119b/gpu_info_14469594.csv
+4215592985      4 -rw-r--r--   1 san53    oitusers       87 Jan  1 05:29 results/mistral_small4_119b/run_status_14469594.txt
+4215589655      4 -rw-r--r--   1 san53    oitusers      119 Jan  1 05:42 results/mistral_small4_119b/gpu_info_14469648.csv
+4116520689      4 -rw-r--r--   1 san53    oitusers       87 Jan  1 06:43 results/mistral_small4_119b/run_status_14469648.txt
+4116520805      4 -rw-r--r--   1 san53    oitusers      119 Jan  1 06:55 results/mistral_small4_119b/gpu_info_14469855.csv
+4230116272      4 -rw-r--r--   1 san53    oitusers     3569 Jan  1 07:04 results/mistral_small4_119b/bench_mistralai_Mistral-Small-4-119B-2603-NVFP4_narrativeqa_predictable_sequences_s42_43_44.csv
+4230116312     12 -rw-r--r--   1 san53    oitusers    12107 Jan  1 07:04 results/mistral_small4_119b/bench_mistralai_Mistral-Small-4-119B-2603-NVFP4_narrativeqa_predictable_sequences_s42_43_44.json
+4230116644      4 -rw-r--r--   1 san53    oitusers       87 Jan  1 07:04 results/mistral_small4_119b/run_status_14469855.txt
+4266632670      4 -rw-r--r--   1 san53    oitusers      250 Jan  1 08:23 results/dcc_ada4_devstral2_123b_fp8/gpu_info_65448310.csv
+4266632727      4 -rw-r--r--   1 san53    oitusers       95 Jan  1 08:23 results/dcc_ada4_devstral2_123b_fp8/run_status_65448310.txt
