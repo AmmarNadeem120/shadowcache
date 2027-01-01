@@ -48,6 +48,8 @@ export VLLM_USE_FLASHINFER_SAMPLER=0
 export VLLM_NVFP4_GEMM_BACKEND=cutlass
 export VLLM_USE_FLASHINFER_MOE_FP4=0
 export VLLM_ENGINE_READY_TIMEOUT_S=6000
+export FLASHINFER_WORKSPACE_BASE="/usr/project/xtmp/$USER/flashinfer_cache"
+mkdir -p "$FLASHINFER_WORKSPACE_BASE"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export PYTHONPATH="$PWD:${PYTHONPATH:-}"
 nvidia-smi --query-gpu=name,memory.total,power.limit --format=csv | tee "$OUT_DIR/gpu_info_${SLURM_JOB_ID:-local}.csv"
@@ -83,10 +85,11 @@ vllm serve "$MODEL" \
   --pipeline-parallel-size 3 \
   --enable-expert-parallel \
   --enable-prefix-caching \
-  --num-gpu-blocks-override "$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 16 --concurrency 4)" \
+  --num-gpu-blocks-override "$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 64 --concurrency 4)" \
   --load-format mistral \
   --config-format mistral \
   --tokenizer-mode mistral \
+  --kernel-config '{"enable_flashinfer_autotune": false}' \
   --dtype bfloat16 \
   --kv-cache-dtype fp8 \
   --max-model-len 32768 \
