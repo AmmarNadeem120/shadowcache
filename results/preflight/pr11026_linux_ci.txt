@@ -1,5 +1,5 @@
 === Timestamp & Host ===
-2027-01-01T13:30:29Z
+2027-01-01T13:40:32Z
 compsci-login-02
 Linux compsci-login-02 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026 x86_64 GNU/Linux
 
@@ -17,19 +17,17 @@ gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
 === 2. Clone / Update semantic-router (feat/shadowcache-eviction-policy) ===
 From https://github.com/AmmarNadeem120/semantic-router
  * branch                feat/shadowcache-eviction-policy -> FETCH_HEAD
+   8f4e41465..7e1cd529d  feat/shadowcache-eviction-policy -> origin/feat/shadowcache-eviction-policy
 Reset branch 'feat/shadowcache-eviction-policy'
 branch 'feat/shadowcache-eviction-policy' set up to track 'origin/feat/shadowcache-eviction-policy'.
 Your branch is up to date with 'origin/feat/shadowcache-eviction-policy'.
-HEAD is now at 8f4e41465 [Feature] Wire shadow_cache YAML/schema config and harden ShadowCachePolicy
-Checked out commit: 8f4e41465 (2027-01-01 07:57:47 -0500 [Feature] Wire shadow_cache YAML/schema config and harden ShadowCachePolicy)
+HEAD is now at 7e1cd529d [Bug] Use llmprotocol.TokenCount in observeUpstreamCacheLatency
+Checked out commit: 7e1cd529d (2027-01-01 08:39:45 -0500 [Bug] Use llmprotocol.TokenCount in observeUpstreamCacheLatency)
 Go module directory: /usr/project/xtmp/san53/sr-ci/src/semantic-router
 
 === 3. go vet (cache, extproc, config, configschema) ===
 + go vet -p 2 ./pkg/cache ./pkg/extproc ./pkg/config ./pkg/configschema
-# github.com/vllm-project/semantic-router/src/semantic-router/pkg/extproc
-# [github.com/vllm-project/semantic-router/src/semantic-router/pkg/extproc]
-vet: pkg/extproc/processor_res_cache.go:228:42: undefined: llmprotocol.UsageCount
-[FAIL] 3. go vet (cache, extproc, config, configschema) (rc=1)
+[PASS] 3. go vet (cache, extproc, config, configschema)
 
 === 4. go test -race (ShadowCache unit tests in ./pkg/cache) ===
 + go test -p 2 -race -v -run TestShadowCache|TestInMemoryCacheShadowCache|TestExtractPrefixKey|TestEvictionPolicySelection ./pkg/cache
@@ -82,122 +80,30 @@ vet: pkg/extproc/processor_res_cache.go:228:42: undefined: llmprotocol.UsageCoun
 === RUN   TestShadowCacheConcurrentAccess
 --- PASS: TestShadowCacheConcurrentAccess (0.04s)
 PASS
-ok  	github.com/vllm-project/semantic-router/src/semantic-router/pkg/cache	1.284s
+ok  	github.com/vllm-project/semantic-router/src/semantic-router/pkg/cache	(cached)
 [PASS] 4. go test -race (ShadowCache unit tests in ./pkg/cache)
 
 === 5. go test (./pkg/config ./pkg/configschema) ===
 + go test -p 2 ./pkg/config ./pkg/configschema
---- FAIL: TestWriteFileAtomicallyKeepsTheReplacedFileMode (0.12s)
-    testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestWriteFileAtomicallyKeepsTheReplacedFileMode1743542996/001: directory not empty
---- FAIL: TestBackendTLSFilesAreReadOnlyWhereTheyAre (0.06s)
+--- FAIL: TestBackendTLSFilesAreReadOnlyWhereTheyAre (0.01s)
     backend_tls_test.go:144: a CA file that is not here must not fail the load: providers.defaults.tls.ca_file /nonexistent/example-corp-ca.pem cannot be read
 Running Suite: Config Suite - /usr/project/xtmp/san53/sr-ci/src/semantic-router/pkg/config
 ==========================================================================================
-Random Seed: [1m1798810570[0m
+Random Seed: [1m1798810854[0m
 
 Will run [1m180[0m of [1m180[0m specs
 [38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m[38;5;10m•[0m
 
-[38;5;10m[1mRan 180 of 180 Specs in 0.099 seconds[0m
+[38;5;10m[1mRan 180 of 180 Specs in 0.100 seconds[0m
 [38;5;10m[1mSUCCESS![0m -- [38;5;10m[1m180 Passed[0m | [38;5;9m[1m0 Failed[0m | [38;5;11m[1m0 Pending[0m | [38;5;14m[1m0 Skipped[0m
---- FAIL: TestStoringKeysWritesReferencesAPlanCanCompare (0.04s)
-    testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestStoringKeysWritesReferencesAPlanCanCompare967363163/001/provider-keys: directory not empty
---- FAIL: TestStoringKeysReadsReferencesAsTheRouterDoes (0.03s)
-    testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestStoringKeysReadsReferencesAsTheRouterDoes3591485471/001: directory not empty
---- FAIL: TestAnAnchoredKeyMovesWithItsAliases (0.04s)
-    testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestAnAnchoredKeyMovesWithItsAliases1430328826/001/keys: directory not empty
---- FAIL: TestADiscardedSaveRemovesOnlyTheKeysItStored (0.02s)
-    testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestADiscardedSaveRemovesOnlyTheKeysItStored2161561620/001: directory not empty
---- FAIL: TestListenerKeyFilesNeedTheStandaloneGateway (0.02s)
-    testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestListenerKeyFilesNeedTheStandaloneGateway3322186576/001: directory not empty
---- FAIL: TestLoadToolCatalog (0.02s)
-    testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestLoadToolCatalog3791175459/001: directory not empty
---- FAIL: TestConfigLoadValidatesGlobalsForEverySource (1.24s)
-    --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/preview_timeout (0.10s)
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/preview_timeout/file (0.04s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourcepreview_timeoutfil1519402536/001: directory not empty
-    --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/preview_concurrency (0.06s)
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/preview_concurrency/file (0.03s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourcepreview_concurrency1595234758/001: directory not empty
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/preview_concurrency/kubernetes (0.03s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourcepreview_concurrency2461008897/001: directory not empty
-    --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/cache_similarity (0.08s)
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/cache_similarity/kubernetes (0.03s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourcecache_similarityku365426285/001: directory not empty
-    --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/memory_similarity (0.07s)
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/memory_similarity/file (0.03s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourcememory_similarityf728648351/001: directory not empty
-    --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/learning_backend (0.06s)
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/learning_backend/file (0.03s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourcelearning_backendfi408637032/001: directory not empty
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/learning_backend/kubernetes (0.04s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourcelearning_backendku1475735514/001: directory not empty
-    --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/learning_ttl (0.08s)
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/learning_ttl/file (0.05s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourcelearning_ttlfile2276769599/001: directory not empty
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/learning_ttl/kubernetes (0.03s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourcelearning_ttlkubern4072371266/001: directory not empty
-    --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/learning_strategy (0.09s)
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/learning_strategy/file (0.05s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourcelearning_strategyf4191767431/001: directory not empty
-    --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/retired_selector (0.04s)
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/retired_selector/kubernetes (0.02s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourceretired_selectorku3355147917/001: directory not empty
-    --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/embedding_dimensions (0.06s)
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/embedding_dimensions/kubernetes (0.03s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourceembedding_dimension3640586314/001: directory not empty
-    --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/admission_overflow (0.10s)
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/admission_overflow/file (0.05s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourceadmission_overflow905621525/001: directory not empty
-    --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/admission_queue (0.08s)
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/admission_queue/file (0.04s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourceadmission_queuefil2867308146/001: directory not empty
-    --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/deployment_provider (0.07s)
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/deployment_provider/file (0.03s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourcedeployment_provider3370749089/001: directory not empty
-    --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/prompt_profile (0.07s)
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/prompt_profile/file (0.04s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourceprompt_profilefile2936728568/001: directory not empty
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/prompt_profile/kubernetes (0.03s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourceprompt_profilekube1554889184/001: directory not empty
-    --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/flow_backend (0.06s)
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/flow_backend/file (0.03s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourceflow_backendfile3198085746/001: directory not empty
-        --- FAIL: TestConfigLoadValidatesGlobalsForEverySource/flow_backend/kubernetes (0.03s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestConfigLoadValidatesGlobalsForEverySourceflow_backendkubern1758613369/001: directory not empty
---- FAIL: TestMemoryPersistenceBoundsAtConfigLoad (3.34s)
-    --- FAIL: TestMemoryPersistenceBoundsAtConfigLoad/file (1.70s)
-        --- FAIL: TestMemoryPersistenceBoundsAtConfigLoad/file/timeout_seconds/-1/memory=false (0.03s)
-            testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestMemoryPersistenceBoundsAtConfigLoadfiletimeout_seconds-12810205043/001: directory not empty
---- FAIL: TestVectorStoreBackendEnvironmentStartup (0.11s)
-    --- FAIL: TestVectorStoreBackendEnvironmentStartup/invalid_expanded (0.02s)
-        testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestVectorStoreBackendEnvironmentStartupinvalid_expanded3613907142/001: directory not empty
-    --- FAIL: TestVectorStoreBackendEnvironmentStartup/reference-shaped_expanded_value (0.02s)
-        testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestVectorStoreBackendEnvironmentStartupreference-shaped_expand4067495457/001: directory not empty
-    --- FAIL: TestVectorStoreBackendEnvironmentStartup/concrete_backend_requires_settings (0.02s)
-        testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestVectorStoreBackendEnvironmentStartupconcrete_backend_requir1760189061/001: directory not empty
---- FAIL: TestVectorStoreMetadataEnvironmentStartup (0.13s)
-    --- FAIL: TestVectorStoreMetadataEnvironmentStartup/valid_default (0.03s)
-        testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestVectorStoreMetadataEnvironmentStartupvalid_default1172306278/001: directory not empty
-    --- FAIL: TestVectorStoreMetadataEnvironmentStartup/reference-shaped_expanded_value (0.02s)
-        testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestVectorStoreMetadataEnvironmentStartupreference-shaped_expan4210585310/001: directory not empty
-    --- FAIL: TestVectorStoreMetadataEnvironmentStartup/postgres_requires_settings (0.02s)
-        testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestVectorStoreMetadataEnvironmentStartuppostgres_requires_sett1313336608/001: directory not empty
-    --- FAIL: TestVectorStoreMetadataEnvironmentStartup/postgres_with_settings (0.02s)
-        testing.go:1619: TempDir RemoveAll cleanup: unlinkat /usr/project/xtmp/san53/gotmp/TestVectorStoreMetadataEnvironmentStartuppostgres_with_settings2031727581/001: directory not empty
 FAIL
-FAIL	github.com/vllm-project/semantic-router/src/semantic-router/pkg/config	60.683s
-ok  	github.com/vllm-project/semantic-router/src/semantic-router/pkg/configschema	1.806s
+FAIL	github.com/vllm-project/semantic-router/src/semantic-router/pkg/config	54.036s
+ok  	github.com/vllm-project/semantic-router/src/semantic-router/pkg/configschema	(cached)
 FAIL
 [FAIL] 5. go test (./pkg/config ./pkg/configschema) (rc=1)
 
 === 6. go test -p 2 -c ./pkg/extproc (compile check) ===
 + go test -c ./pkg/extproc
-# github.com/vllm-project/semantic-router/src/semantic-router/pkg/extproc [github.com/vllm-project/semantic-router/src/semantic-router/pkg/extproc.test]
-pkg/extproc/processor_res_cache.go:228:42: undefined: llmprotocol.UsageCount
-[FAIL] 6. go test -p 2 -c ./pkg/extproc (compile check) (rc=1)
-
-CI FAILED: 3 step(s) failed.
 
 === Summary ===
-exit_code=1 host=compsci-login-02 finished=2027-01-01T13:37:43Z
+exit_code=1 host=compsci-login-02 finished=2027-01-01T13:42:51Z
