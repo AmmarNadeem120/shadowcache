@@ -37,8 +37,6 @@ shadowcache = "shadowcache.cli:main"
 [tool.setuptools.packages.find]
 include = ["shadowcache*"]
 
-[tool.setuptools.package-data]
-shadowcache = ["static/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

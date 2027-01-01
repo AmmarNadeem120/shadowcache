@@ -1,4 +1,4 @@
-"""Command-line interface for ShadowCache (serve)."""
+"""Command-line interface for ShadowCache (shadowcache serve)."""
 
 from __future__ import annotations
 
@@ -40,24 +40,7 @@ def _build_parser() -> argparse.ArgumentParser:
     srv.add_argument("--vector-backend", default="auto", choices=("auto", "faiss", "numpy"))
     srv.add_argument("--ttl-sec", type=float, default=0.0, help="Optional entry TTL in seconds (0 = disabled)")
     srv.add_argument("--min-prefix-chars", type=int, default=256, help="Minimum shared prefix length to auto-scope")
-    srv.add_argument("--corpus-source", default="enterprise", choices=("enterprise", "narrativeqa"))
-    srv.add_argument("--corpus-dir", default=None, help="Load real .md/.txt/.py files from a directory into /ui")
-    srv.add_argument("--corpus-docs", type=int, default=16)
     srv.add_argument("--log-level", default="info")
-
-    demo = sub.add_parser("demo", help="Launch interactive ShadowCache + live Web UI (real upstream or local mock vLLM)")
-    demo.add_argument("--upstream", default="http://127.0.0.1:8000", help="Real upstream vLLM/Mistral OpenAI URL")
-    demo.add_argument("--upstream-api-key", default=None)
-    demo.add_argument("--mock-upstream", action="store_true", help="Start a realistic local mock vLLM server (no GPU required)")
-    demo.add_argument("--mock-port", type=int, default=8095)
-    demo.add_argument("--host", default="127.0.0.1")
-    demo.add_argument("--port", type=int, default=8080)
-    demo.add_argument("--policy", default="shadowcache", choices=VALID_POLICIES)
-    demo.add_argument("--semantic-cap", type=int, default=16)
-    demo.add_argument("--prefix-cap", type=int, default=4)
-    demo.add_argument("--window-size", type=int, default=256)
-    demo.add_argument("--mock-embedder", action="store_true")
-
     return parser
 
 
@@ -86,43 +69,8 @@ def main(argv: list[str] | None = None) -> int:
             vector_backend=args.vector_backend,
             entry_ttl_sec=args.ttl_sec,
             min_prefix_chars=args.min_prefix_chars,
-            corpus_source=args.corpus_source,
-            corpus_dir=args.corpus_dir,
-            corpus_max_docs=args.corpus_docs,
         )
-        app = create_app(cfg)
-        uvicorn.run(app, host=args.host, port=args.port, log_level=args.log_level)
-        return 0
-
-    if args.command == "demo":
-        upstream_url = args.upstream
-        if args.mock_upstream:
-            import threading, time
-            from benchmarks.bench_proxy import create_mock_vllm_app
-
-            mock_app = create_mock_vllm_app(prefix_cap=args.prefix_cap, cold_prefill_sec=0.35, warm_decode_sec=0.04)
-            mcfg = uvicorn.Config(mock_app, host="127.0.0.1", port=args.mock_port, log_level="warning")
-            msrv = uvicorn.Server(mcfg)
-            threading.Thread(target=msrv.run, daemon=True).start()
-            deadline = time.perf_counter() + 10.0
-            while not msrv.started and time.perf_counter() < deadline:
-                time.sleep(0.05)
-            upstream_url = f"http://127.0.0.1:{args.mock_port}"
-
-        cfg = ShadowCacheConfig(
-            upstream_url=upstream_url,
-            upstream_api_key=args.upstream_api_key,
-            policy=args.policy,
-            semantic_cap=args.semantic_cap,
-            prefix_cap=args.prefix_cap,
-            window_size=args.window_size,
-            eval_interval=1,
-            async_replay=False,
-            use_mock_embedder=args.mock_embedder,
-            metrics_poll_interval_sec=0.0 if args.mock_upstream else 2.0,
-        )
-        print(f"ShadowCache Live Console -> http://{args.host}:{args.port}/ui (upstream={upstream_url})", flush=True)
-        uvicorn.run(create_app(cfg), host=args.host, port=args.port, log_level="info")
+        uvicorn.run(create_app(cfg), host=args.host, port=args.port, log_level=args.log_level)
         return 0
 
     return 1

@@ -60,9 +60,6 @@ class ShadowCacheConfig:
 
     # Static concentration fallback parameter (for baseline comparisons)
     questions_per_doc: int = 4
-    corpus_source: str = "enterprise"
-    corpus_dir: str | None = None
-    corpus_max_docs: int = 16
 
     extra: dict[str, str] = field(default_factory=dict)
 

@@ -226,10 +226,6 @@ def test_proxy_chat_sse_invalidation_reset_and_concurrency() -> None:
                 assert stats["active_answers"] <= 4
                 assert stats["semantic_hits"] >= 3
 
-                corp_resp = await client.get("/shadowcache/corpus")
-                assert corp_resp.status_code == 200 and len(corp_resp.json()["documents"]) == 12
-                ui_resp = await client.get("/ui")
-                assert ui_resp.status_code == 200 and "ShadowCache Enterprise RAG Console" in ui_resp.text
                 slots_resp = await client.get("/shadowcache/slots")
                 assert slots_resp.status_code == 200
                 slots_json = slots_resp.json()
