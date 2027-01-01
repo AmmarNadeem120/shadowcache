@@ -1,0 +1,300 @@
+            instantiation of class "std::__make_signed_selector<_Tp, false, true> [with _Tp=char32_t]" at line 2119
+
+/usr/include/c++/15/type_traits(2085): error: incomplete type "std::__make_signed_selector<std::__make_signed_selector<wchar_t, false, true>::__unsigned_type, false, <error-constant>>" is not allowed
+        using __type = typename __make_signed_selector<__unsigned_type>::__type;
+                                ^
+          detected during instantiation of class "std::__make_signed_selector<_Tp, false, true> [with _Tp=char32_t]" at line 2119
+
+/usr/include/c++/15/type_traits(3303): error: type name is not allowed
+      : public __bool_constant<__is_invocable(_Fn, _ArgTypes...)>
+                                              ^
+
+/usr/include/c++/15/type_traits(3303): error: type name is not allowed
+      : public __bool_constant<__is_invocable(_Fn, _ArgTypes...)>
+                                                   ^
+
+/usr/include/c++/15/type_traits(3333): error: type name is not allowed
+      : public __bool_constant<__is_nothrow_invocable(_Fn, _ArgTypes...)>
+                                                      ^
+
+/usr/include/c++/15/type_traits(3333): error: type name is not allowed
+      : public __bool_constant<__is_nothrow_invocable(_Fn, _ArgTypes...)>
+                                                           ^
+
+/usr/include/c++/15/type_traits(3409): error: type name is not allowed
+    inline constexpr bool is_pointer_v = __is_pointer(_Tp);
+                                                      ^
+
+/usr/include/c++/15/type_traits(3522): error: type name is not allowed
+    inline constexpr bool is_volatile_v = __is_volatile(_Tp);
+                                                        ^
+
+/usr/include/c++/15/type_traits(3664): error: type name is not allowed
+    inline constexpr size_t rank_v = __array_rank(_Tp);
+                                                  ^
+
+/usr/include/c++/15/bits/stl_algobase.h(1239): error: type name is not allowed
+      || __is_pointer(_ValueType1)
+                      ^
+
+/usr/include/c++/15/bits/stl_algobase.h(1412): error: type name is not allowed
+    && __is_pointer(_II1) && __is_pointer(_II2)
+                    ^
+
+/usr/include/c++/15/bits/stl_algobase.h(1412): error: type name is not allowed
+    && __is_pointer(_II1) && __is_pointer(_II2)
+                                          ^
+
+/usr/include/c++/15/bits/new_allocator.h(147): error: identifier "__builtin_operator_new" is undefined
+       return static_cast<_Tp*>(__builtin_operator_new(__n * sizeof(_Tp),
+                                ^
+
+/usr/include/c++/15/bits/new_allocator.h(151): error: identifier "__builtin_operator_new" is undefined
+   return static_cast<_Tp*>(__builtin_operator_new(__n * sizeof(_Tp)));
+                            ^
+
+/usr/include/c++/15/bits/stl_tempbuf.h(94): error: identifier "__builtin_operator_new" is undefined
+   return (_Tp*) __builtin_operator_new(__len * sizeof(_Tp), nothrow_t());
+                 ^
+
+/usr/include/c++/15/type_traits(144): error: class "std::enable_if<<error-constant>, void>" has no member "type"
+      using __enable_if_t = typename enable_if<_Cond, _Tp>::type;
+                                                            ^
+          detected during:
+            instantiation of type "std::__enable_if_t<<error-constant>, void>" at line 182
+            instantiation of "std::__detail::__or_fn" based on template arguments <std::is_arithmetic<tvm::ffi::Error>, std::is_enum<tvm::ffi::Error>, std::is_pointer<tvm::ffi::Error>, std::is_member_pointer<tvm::ffi::Error>, std::is_null_pointer<tvm::ffi::Error>> at line 200
+            instantiation of class "std::__or_<_Bn...> [with _Bn=<std::is_arithmetic<tvm::ffi::Error>, std::is_enum<tvm::ffi::Error>, std::is_pointer<tvm::ffi::Error>, std::is_member_pointer<tvm::ffi::Error>, std::is_null_pointer<tvm::ffi::Error>>]" at line 768
+            instantiation of class "std::is_scalar<_Tp> [with _Tp=tvm::ffi::Error]" at line 200
+            instantiation of class "std::__or_<_Bn...> [with _Bn=<std::is_reference<tvm::ffi::Error>, std::is_scalar<tvm::ffi::Error>>]" at line 1068
+            processing of template argument list for "std::__is_destructible_safe" based on template arguments <tvm::ffi::Error, false> at line 1458
+            instantiation of class "std::is_trivially_destructible<_Tp> [with _Tp=tvm::ffi::Error]" at line 3623
+            instantiation of "const bool std::is_trivially_destructible_v [with _Tp=tvm::ffi::Error]" at line 347 of /usr/include/c++/15/optional
+            processing of template argument list for "std::_Optional_payload" based on template argument <tvm::ffi::Error> at line 537 of /usr/include/c++/15/optional
+            instantiation of class "std::_Optional_base<_Tp, <unnamed>, <unnamed>> [with _Tp=tvm::ffi::Error, <unnamed>=false, <unnamed>=false]" at line 779 of /usr/include/c++/15/optional
+            instantiation of class "std::optional<_Tp> [with _Tp=tvm::ffi::Error]" at line 153 of /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/tvm_ffi/include/tvm/ffi/error.h
+
+29 errors detected in the compilation of "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/csrc/flashinfer_xqa_binding.cu".
+[3/4]  /auto/pkg/local/cuda-12.9/bin/nvcc --generate-dependencies-with-compile -MF /usr/project/xtmp/san53/flashinfer_cache/.cache/flashinfer/0.7.8.post1/120f/cached_ops/xqa_input_bf16_kv_cache_e4m3_output_bf16_page_size_64_head_dim_128_head_group_ratio_12_use_sliding_window_False_use_spec_dec_False_spec_q_seq_len_1/xqa_xqa_wrapper.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /home/users/san53/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/include/python3.12 -isystem /auto/pkg/local/cuda-12.9/include -isystem /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/spdlog/include --expt-relaxed-constexpr --compiler-options=-fPIC -static-global-template-stub=false -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all --compress-mode=size -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -DNDEBUG=1 -DBEAM_WIDTH=1 -DUSE_INPUT_KV=0 -DUSE_CUSTOM_BARRIER=1 -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -DTOKENS_PER_PAGE=64 -DHEAD_ELEMS=128 -DINPUT_FP16=0 -DDTYPE=__nv_bfloat16 -DCACHE_ELEM_ENUM=2 -DHEAD_GRP_SIZE=12 -DSLIDING_WINDOW=0 -DLOW_PREC_OUTPUT=0 -DSPEC_DEC=0 -DMLA_WRAPPER=0 -DUSE_SM90_MHA=0 -c /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/csrc/xqa/xqa_wrapper.cu -o /usr/project/xtmp/san53/flashinfer_cache/.cache/flashinfer/0.7.8.post1/120f/cached_ops/xqa_input_bf16_kv_cache_e4m3_output_bf16_page_size_64_head_dim_128_head_group_ratio_12_use_sliding_window_False_use_spec_dec_False_spec_q_seq_len_1/xqa_xqa_wrapper.cuda.o 
+FAILED: [code=2] /usr/project/xtmp/san53/flashinfer_cache/.cache/flashinfer/0.7.8.post1/120f/cached_ops/xqa_input_bf16_kv_cache_e4m3_output_bf16_page_size_64_head_dim_128_head_group_ratio_12_use_sliding_window_False_use_spec_dec_False_spec_q_seq_len_1/xqa_xqa_wrapper.cuda.o 
+ /auto/pkg/local/cuda-12.9/bin/nvcc --generate-dependencies-with-compile -MF /usr/project/xtmp/san53/flashinfer_cache/.cache/flashinfer/0.7.8.post1/120f/cached_ops/xqa_input_bf16_kv_cache_e4m3_output_bf16_page_size_64_head_dim_128_head_group_ratio_12_use_sliding_window_False_use_spec_dec_False_spec_q_seq_len_1/xqa_xqa_wrapper.cuda.o.d -DPy_LIMITED_API=0x03090000 -D_GLIBCXX_USE_CXX11_ABI=1 -I/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/cccl/cub -I/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include -I/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/cccl/thrust -isystem /home/users/san53/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/include/python3.12 -isystem /auto/pkg/local/cuda-12.9/include -isystem /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/tvm_ffi/include -isystem /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/include -isystem /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/csrc -isystem /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/cutlass/include -isystem /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/cutlass/tools/util/include -isystem /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/spdlog/include --expt-relaxed-constexpr --compiler-options=-fPIC -static-global-template-stub=false -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -std=c++17 --threads=1 -use_fast_math -Xfatbin=-compress-all --compress-mode=size -DFLASHINFER_ENABLE_F16 -DFLASHINFER_ENABLE_BF16 -DFLASHINFER_ENABLE_FP8_E4M3 -DFLASHINFER_ENABLE_FP8_E5M2 -DNDEBUG -O3 -DNDEBUG=1 -DBEAM_WIDTH=1 -DUSE_INPUT_KV=0 -DUSE_CUSTOM_BARRIER=1 -gencode=arch=compute_120f,code=sm_120f -DFLASHINFER_ENABLE_FP8_E8M0 -DFLASHINFER_ENABLE_FP4_E2M1 -DTOKENS_PER_PAGE=64 -DHEAD_ELEMS=128 -DINPUT_FP16=0 -DDTYPE=__nv_bfloat16 -DCACHE_ELEM_ENUM=2 -DHEAD_GRP_SIZE=12 -DSLIDING_WINDOW=0 -DLOW_PREC_OUTPUT=0 -DSPEC_DEC=0 -DMLA_WRAPPER=0 -DUSE_SM90_MHA=0 -c /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/csrc/xqa/xqa_wrapper.cu -o /usr/project/xtmp/san53/flashinfer_cache/.cache/flashinfer/0.7.8.post1/120f/cached_ops/xqa_input_bf16_kv_cache_e4m3_output_bf16_page_size_64_head_dim_128_head_group_ratio_12_use_sliding_window_False_use_spec_dec_False_spec_q_seq_len_1/xqa_xqa_wrapper.cuda.o 
+/usr/include/c++/15/type_traits(555): error: type name is not allowed
+      : public __bool_constant<__is_pointer(_Tp)>
+                                            ^
+
+/usr/include/c++/15/type_traits(555): error: identifier "__is_pointer" is undefined
+      : public __bool_constant<__is_pointer(_Tp)>
+                               ^
+
+/usr/include/c++/15/type_traits(877): error: type name is not allowed
+      : public __bool_constant<__is_volatile(_Tp)>
+                                             ^
+
+/usr/include/c++/15/type_traits(877): error: identifier "__is_volatile" is undefined
+      : public __bool_constant<__is_volatile(_Tp)>
+                               ^
+
+/usr/include/c++/15/type_traits(1492): error: type name is not allowed
+      : public integral_constant<std::size_t, __array_rank(_Tp)> { };
+                                                           ^
+
+/usr/include/c++/15/type_traits(1492): error: identifier "__array_rank" is undefined
+      : public integral_constant<std::size_t, __array_rank(_Tp)> { };
+                                              ^
+
+/usr/include/c++/15/type_traits(1844): error: incomplete type "std::__cv_selector<std::__make_unsigned_selector<wchar_t, false, true>::__unsigned_type, false, <error-constant>>" (aka "std::__cv_selector<unsigned int, false, <error-constant>>") is not allowed
+        using __type = typename __match::__type;
+                                ^
+          detected during:
+            instantiation of class "std::__match_cv_qualifiers<_Qualified, _Unqualified, _IsConst, _IsVol> [with _Qualified=wchar_t, _Unqualified=unsigned int, _IsConst=false, _IsVol=<error-constant>]" at line 1953
+            instantiation of class "std::__make_unsigned_selector<_Tp, false, true> [with _Tp=wchar_t]" at line 1964
+
+/usr/include/c++/15/type_traits(1844): error: incomplete type "std::__cv_selector<std::__make_unsigned_selector<char16_t, false, true>::__unsigned_type, false, <error-constant>>" (aka "std::__cv_selector<unsigned short, false, <error-constant>>") is not allowed
+        using __type = typename __match::__type;
+                                ^
+          detected during:
+            instantiation of class "std::__match_cv_qualifiers<_Qualified, _Unqualified, _IsConst, _IsVol> [with _Qualified=char16_t, _Unqualified=unsigned short, _IsConst=false, _IsVol=<error-constant>]" at line 1953
+            instantiation of class "std::__make_unsigned_selector<_Tp, false, true> [with _Tp=char16_t]" at line 1980
+
+/usr/include/c++/15/type_traits(1844): error: incomplete type "std::__cv_selector<std::__make_unsigned_selector<wchar_t, false, true>::__unsigned_type, false, <error-constant>>" (aka "std::__cv_selector<unsigned int, false, <error-constant>>") is not allowed
+        using __type = typename __match::__type;
+                                ^
+          detected during:
+            instantiation of class "std::__match_cv_qualifiers<_Qualified, _Unqualified, _IsConst, _IsVol> [with _Qualified=char32_t, _Unqualified=unsigned int, _IsConst=false, _IsVol=<error-constant>]" at line 1953
+            instantiation of class "std::__make_unsigned_selector<_Tp, false, true> [with _Tp=char32_t]" at line 1987
+
+/usr/include/c++/15/type_traits(1844): error: incomplete type "std::__cv_selector<std::__make_unsigned_selector<wchar_t, true, false>::__unsigned_type, false, <error-constant>>" is not allowed
+        using __type = typename __match::__type;
+                                ^
+          detected during:
+            instantiation of class "std::__match_cv_qualifiers<_Qualified, _Unqualified, _IsConst, _IsVol> [with _Qualified=wchar_t, _Unqualified=<error-type>, _IsConst=false, _IsVol=<error-constant>]" at line 1915
+            instantiation of class "std::__make_unsigned_selector<_Tp, true, false> [with _Tp=wchar_t]" at line 2082
+            instantiation of class "std::__make_signed_selector<_Tp, false, true> [with _Tp=wchar_t]" at line 2096
+
+/usr/include/c++/15/type_traits(2085): error: incomplete type "std::__make_signed_selector<std::__make_signed_selector<wchar_t, false, true>::__unsigned_type, false, <error-constant>>" is not allowed
+        using __type = typename __make_signed_selector<__unsigned_type>::__type;
+                                ^
+          detected during instantiation of class "std::__make_signed_selector<_Tp, false, true> [with _Tp=wchar_t]" at line 2096
+
+/usr/include/c++/15/type_traits(1844): error: incomplete type "std::__cv_selector<std::__make_unsigned_selector<wchar_t, true, false>::__unsigned_type, false, <error-constant>>" is not allowed
+        using __type = typename __match::__type;
+                                ^
+          detected during:
+            instantiation of class "std::__match_cv_qualifiers<_Qualified, _Unqualified, _IsConst, _IsVol> [with _Qualified=char16_t, _Unqualified=<error-type>, _IsConst=false, _IsVol=<error-constant>]" at line 1915
+            instantiation of class "std::__make_unsigned_selector<_Tp, true, false> [with _Tp=char16_t]" at line 2082
+            instantiation of class "std::__make_signed_selector<_Tp, false, true> [with _Tp=char16_t]" at line 2112
+
+/usr/include/c++/15/type_traits(2085): error: incomplete type "std::__make_signed_selector<std::__make_signed_selector<wchar_t, false, true>::__unsigned_type, false, <error-constant>>" is not allowed
+        using __type = typename __make_signed_selector<__unsigned_type>::__type;
+                                ^
+          detected during instantiation of class "std::__make_signed_selector<_Tp, false, true> [with _Tp=char16_t]" at line 2112
+
+/usr/include/c++/15/type_traits(1844): error: incomplete type "std::__cv_selector<std::__make_unsigned_selector<wchar_t, true, false>::__unsigned_type, false, <error-constant>>" is not allowed
+        using __type = typename __match::__type;
+                                ^
+          detected during:
+            instantiation of class "std::__match_cv_qualifiers<_Qualified, _Unqualified, _IsConst, _IsVol> [with _Qualified=char32_t, _Unqualified=<error-type>, _IsConst=false, _IsVol=<error-constant>]" at line 1915
+            instantiation of class "std::__make_unsigned_selector<_Tp, true, false> [with _Tp=char32_t]" at line 2082
+            instantiation of class "std::__make_signed_selector<_Tp, false, true> [with _Tp=char32_t]" at line 2119
+
+/usr/include/c++/15/type_traits(2085): error: incomplete type "std::__make_signed_selector<std::__make_signed_selector<wchar_t, false, true>::__unsigned_type, false, <error-constant>>" is not allowed
+        using __type = typename __make_signed_selector<__unsigned_type>::__type;
+                                ^
+          detected during instantiation of class "std::__make_signed_selector<_Tp, false, true> [with _Tp=char32_t]" at line 2119
+
+/usr/include/c++/15/type_traits(3303): error: type name is not allowed
+      : public __bool_constant<__is_invocable(_Fn, _ArgTypes...)>
+                                              ^
+
+/usr/include/c++/15/type_traits(3303): error: type name is not allowed
+      : public __bool_constant<__is_invocable(_Fn, _ArgTypes...)>
+                                                   ^
+
+/usr/include/c++/15/type_traits(3333): error: type name is not allowed
+      : public __bool_constant<__is_nothrow_invocable(_Fn, _ArgTypes...)>
+                                                      ^
+
+/usr/include/c++/15/type_traits(3333): error: type name is not allowed
+      : public __bool_constant<__is_nothrow_invocable(_Fn, _ArgTypes...)>
+                                                           ^
+
+/usr/include/c++/15/type_traits(3409): error: type name is not allowed
+    inline constexpr bool is_pointer_v = __is_pointer(_Tp);
+                                                      ^
+
+/usr/include/c++/15/type_traits(3522): error: type name is not allowed
+    inline constexpr bool is_volatile_v = __is_volatile(_Tp);
+                                                        ^
+
+/usr/include/c++/15/type_traits(3664): error: type name is not allowed
+    inline constexpr size_t rank_v = __array_rank(_Tp);
+                                                  ^
+
+/usr/include/c++/15/bits/stl_algobase.h(1239): error: type name is not allowed
+      || __is_pointer(_ValueType1)
+                      ^
+
+/usr/include/c++/15/bits/stl_algobase.h(1412): error: type name is not allowed
+    && __is_pointer(_II1) && __is_pointer(_II2)
+                    ^
+
+/usr/include/c++/15/bits/stl_algobase.h(1412): error: type name is not allowed
+    && __is_pointer(_II1) && __is_pointer(_II2)
+                                          ^
+
+/usr/include/c++/15/bits/new_allocator.h(147): error: identifier "__builtin_operator_new" is undefined
+       return static_cast<_Tp*>(__builtin_operator_new(__n * sizeof(_Tp),
+                                ^
+
+/usr/include/c++/15/bits/new_allocator.h(151): error: identifier "__builtin_operator_new" is undefined
+   return static_cast<_Tp*>(__builtin_operator_new(__n * sizeof(_Tp)));
+                            ^
+
+/usr/include/c++/15/bits/stl_tempbuf.h(94): error: identifier "__builtin_operator_new" is undefined
+   return (_Tp*) __builtin_operator_new(__len * sizeof(_Tp), nothrow_t());
+                 ^
+
+/usr/include/c++/15/type_traits(144): error: class "std::enable_if<<error-constant>, void>" has no member "type"
+      using __enable_if_t = typename enable_if<_Cond, _Tp>::type;
+                                                            ^
+          detected during:
+            instantiation of type "std::__enable_if_t<<error-constant>, void>" at line 182
+            instantiation of "std::__detail::__or_fn" based on template arguments <std::is_arithmetic<tvm::ffi::Error>, std::is_enum<tvm::ffi::Error>, std::is_pointer<tvm::ffi::Error>, std::is_member_pointer<tvm::ffi::Error>, std::is_null_pointer<tvm::ffi::Error>> at line 200
+            instantiation of class "std::__or_<_Bn...> [with _Bn=<std::is_arithmetic<tvm::ffi::Error>, std::is_enum<tvm::ffi::Error>, std::is_pointer<tvm::ffi::Error>, std::is_member_pointer<tvm::ffi::Error>, std::is_null_pointer<tvm::ffi::Error>>]" at line 768
+            instantiation of class "std::is_scalar<_Tp> [with _Tp=tvm::ffi::Error]" at line 200
+            instantiation of class "std::__or_<_Bn...> [with _Bn=<std::is_reference<tvm::ffi::Error>, std::is_scalar<tvm::ffi::Error>>]" at line 1068
+            processing of template argument list for "std::__is_destructible_safe" based on template arguments <tvm::ffi::Error, false> at line 1458
+            instantiation of class "std::is_trivially_destructible<_Tp> [with _Tp=tvm::ffi::Error]" at line 3623
+            instantiation of "const bool std::is_trivially_destructible_v [with _Tp=tvm::ffi::Error]" at line 347 of /usr/include/c++/15/optional
+            processing of template argument list for "std::_Optional_payload" based on template argument <tvm::ffi::Error> at line 537 of /usr/include/c++/15/optional
+            instantiation of class "std::_Optional_base<_Tp, <unnamed>, <unnamed>> [with _Tp=tvm::ffi::Error, <unnamed>=false, <unnamed>=false]" at line 779 of /usr/include/c++/15/optional
+            instantiation of class "std::optional<_Tp> [with _Tp=tvm::ffi::Error]" at line 153 of /home/users/san53/.venvs/semcache/lib/python3.12/site-packages/tvm_ffi/include/tvm/ffi/error.h
+
+29 errors detected in the compilation of "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/flashinfer/data/csrc/xqa/xqa_wrapper.cu".
+ninja: build stopped: subcommand failed.
+', please check the stack trace above for the root cause
+(APIServer pid=475271) INFO 01-01 09:44:13 [utils.py:753] [shutdown] Process manager: send sigterm to process EngineCore
+Traceback (most recent call last):
+  File "/home/users/san53/.venvs/semcache/bin/vllm", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/entrypoints/cli/main.py", line 117, in main
+    args.dispatch_function(args)
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/entrypoints/cli/serve.py", line 171, in cmd
+    uvloop.run(run_server(args))
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/uvloop/__init__.py", line 93, in run
+    return __asyncio.run(
+           ^^^^^^^^^^^^^^
+  File "/home/users/san53/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "uvloop/loop.pyx", line 1514, in uvloop.loop.Loop.run_until_complete
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/uvloop/__init__.py", line 48, in wrapper
+    return await main
+           ^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 176, in run_server
+    await run_server_worker(listen_address, sock, args, **uvicorn_kwargs)
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 190, in run_server_worker
+    async with build_async_engine_client(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 60, in build_async_engine_client
+    async with build_async_engine_client_from_engine_args(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 94, in build_async_engine_client_from_engine_args
+    async_llm = AsyncLLM.from_vllm_config(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 286, in from_vllm_config
+    return cls(
+           ^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 209, in __init__
+    self.engine_core = EngineCoreClient.make_async_mp_client(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/tracing/otel.py", line 172, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 185, in make_async_mp_client
+    return AsyncMPClient(
+           ^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/tracing/otel.py", line 172, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 1222, in __init__
+    super().__init__(
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 745, in __init__
+    with launch_core_engines(
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1427, in launch_core_engines
+    wait_for_engine_startup(
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1511, in wait_for_engine_startup
+    raise RuntimeError(
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
