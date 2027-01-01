@@ -1,0 +1,51 @@
+=== DCC RTX 6000 Ada Availability & Parallel Submission ===
+2027-01-01T08:49:44Z
+dcc-login-03
+
+=== 1. Live 6000 Ada Nodes in scavenger-gpu ===
+NODELIST                         STATE      CPUS   MEMORY     GRES                                
+dcc-allenlab-gpu-ferc-s-ab32-15  mix-       112    1031235    gpu:6000_ada_generation:8(S:0-1)    
+dcc-carlsonlab-gpu-ferc-s-h36-15 mix-       48     515108     gpu:a6000:4(S:0-1)                  
+dcc-majoroslab-gpu-ferc-a-r32-34 mix        104    515081     gpu:6000_ada:4(S:0-1)               
+dcc-majoroslab-gpu-ferc-g-r32-29 mix-       104    515054     gpu:6000_ada:4(S:0)                 
+
+=== 2. Running/Pending Jobs on 6000 Ada Nodes ===
+     JOBID       USER               NAME    STATE       TIME      TRES_PER_NODE           NODELIST(REASON)
+  65442347      xy162            av-chat  PENDING       0:00   gres/gpu:a6000:1                 (Priority)
+  65442346      xy162            av-chat  PENDING       0:00   gres/gpu:a6000:1                 (Priority)
+  65442345      xy162            av-chat  PENDING       0:00   gres/gpu:a6000:1                 (Priority)
+  65443353      xy162         mv-g30-phi  PENDING       0:00 gres/gpu:6000_ada:                 (Priority)
+  65368340      jk661   cope_v9_quad_rsi  PENDING       0:00   gres/gpu:a6000:4                 (Priority)
+  65436949      rw379 w2-no_psi-hi-j05-2  PENDING       0:00 gres/gpu:6000_ada:                 (Priority)
+  65443021      rw379 w2-no_hir-lo-j02-2  PENDING       0:00 gres/gpu:6000_ada_                 (Priority)
+  65444380      rw379 w11_L10T_fd12-fd_c  PENDING       0:00 gres/gpu:6000_ada:                 (Priority)
+  65437768      ab978     RLFT-llm-trial  PENDING       0:00   gres/gpu:a6000:1                 (Priority)
+  65437769      ab978     RLFT-llm-trial  PENDING       0:00 gres/gpu:6000_ada:                 (Priority)
+  65437770      ab978     RLFT-llm-trial  PENDING       0:00 gres/gpu:6000_ada_                 (Priority)
+  65442330      xy162            av-chat  PENDING       0:00 gres/gpu:6000_ada:                 (Priority)
+  65442329      xy162            av-chat  PENDING       0:00 gres/gpu:6000_ada:                 (Priority)
+  64194243      yr111 ot-r2s2r-runs-trai  PENDING       0:00 gres/gpu:6000_ada_              (JobHeldUser)
+  64194242      yr111 ot-r2s2r-runs-trai  PENDING       0:00 gres/gpu:6000_ada:              (JobHeldUser)
+  63433993       yo46 notebook-a6000-sca  PENDING       0:00   gres/gpu:a6000:1 (user env retrieval failed
+  61420131      zz395            attn-h2  PENDING       0:00   gres/gpu:a6000:1              (JobHeldUser)
+  57814883       wj98 qwen-secalignpp-fu  PENDING       0:00 gres/gpu:6000_ada:              (JobHeldUser)
+  65443301      xy162         mv-g30-phi  RUNNING      11:37 gres/gpu:6000_ada: dcc-majoroslab-gpu-ferc-g-r32-29
+  65442327      xy162            av-chat  RUNNING    2:23:05 gres/gpu:6000_ada: dcc-majoroslab-gpu-ferc-g-r32-29
+  65442341      xy162            av-chat  RUNNING    2:25:58   gres/gpu:a6000:1 dcc-carlsonlab-gpu-ferc-s-h36-15
+  65442328      xy162            av-chat  RUNNING    2:14:26 gres/gpu:6000_ada: dcc-majoroslab-gpu-ferc-g-r32-29
+  65434475      rw379 w2-no_hir-hi-j02-2  RUNNING      30:14 gres/gpu:6000_ada_ dcc-allenlab-gpu-ferc-s-ab32-15
+
+=== 3. Checking Estimated Start Times (--test-only) ===
+>>> gpu:6000_ada:4
+sbatch: Job 65448307 to start at 2027-01-01T15:57:18 a using 24 processors on nodes dcc-majoroslab-gpu-ferc-g-r32-29 in partition scavenger-gpu
+>>> gpu:6000_ada_generation:4
+sbatch: Job 65448308 to start at 2027-01-01T15:19:03 a using 24 processors on nodes dcc-allenlab-gpu-ferc-s-ab32-15 in partition scavenger-gpu
+
+=== 4. Submitting Mistral-Small-4-119B FP8 & Devstral-2-123B FP8 ===
+Submitted batch job 65448309
+Submitted batch job 65448310
+
+=== 5. squeue -u san53 ===
+     JOBID        PARTITION                 NAME    STATE       TIME  NODES      TRES_PER_NODE       NODELIST(REASON)
+  65448310    scavenger-gpu     sc_dcc_dev2_ada4  PENDING       0:00      1 gres/gpu:6000_ada_             (Priority)
+  65448309    scavenger-gpu      sc_dcc_ms4_ada4  PENDING       0:00      1 gres/gpu:6000_ada:             (Priority)
