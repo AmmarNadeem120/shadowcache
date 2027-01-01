@@ -1,0 +1,105 @@
+=== ShadowCache Pre-Run Readiness Check (CSL / compsci-login-02) ===
+Timestamp: 2027-01-01T12:06:37Z
+Repo HEAD: e3e14cd
+Venv:      /home/users/san53/.venvs/semcache
+HF_HOME:   /usr/project/xtmp/san53/hf_cache
+
+--- 1. Virtualenv & Python Stack ---
+[PASS] Activated /home/users/san53/.venvs/semcache (Python 3.12.13)
+[PASS] import vllm (0.36.0)
+[PASS] import torch (2.14.0+cu130)
+[PASS] import mistral_common (1.13.1)
+[PASS] import flashinfer (0.7.8.post1)
+[PASS] import flashinfer_jit_cache (0.7.8.post1+cu130)
+[PASS] import ray (2.61.0)
+[PASS] import fastapi (0.136.3)
+[PASS] import uvicorn (0.58.0)
+[PASS] import httpx (0.29.0)
+[PASS] import numpy (2.3.5)
+[PASS] import numba (0.65.0)
+[PASS] import datasets (5.2.0)
+[PASS] import pynvml (ok)
+[PASS] import shadowcache.proxy (ok)
+[PASS] import benchmarks.bench_proxy (ok)
+[PASS] FlashInfer kernels aligned (python=0.7.8.post1, jit-cache=0.7.8.post1+cu130, cubin=on-demand)
+
+--- 2. KV Block Calculator & CUDA Toolchain ---
+[PASS] calc_kv_blocks.py -> 3275 blocks
+[PASS] g++-14 present (/usr/bin/g++-14)
+
+--- 3. Scratch Disk & HF Cache Headroom ---
+       Filesystem       Size  Used Avail Use% Mounted on
+       xtmp:/xtmp_data  400T  250T  151T  63% /usr/project/xtmp
+[PASS] /usr/project/xtmp/san53/hf_cache writable with 153917G free (>= 500G target)
+       --- HF_HOME top-level breakdown ---
+16G	/usr/project/xtmp/san53/hf_cache/datasets
+1.1T	/usr/project/xtmp/san53/hf_cache/hub
+447M	/usr/project/xtmp/san53/hf_cache/xet
+11M	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Large-3-675B-Instruct-2512-NVFP4
+9.6M	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Large-4-1T-A52B-NVFP4
+240K	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Nemo-Instruct-2407
+260K	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Small-24B-Instruct-2501
+5.1M	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Small-4-119B-2603-NVFP4
+5.0M	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--NemoChonk-Nano-95B-A7B-Preview
+       --- Available storage mounts & home quota ---
+Filesystem                                           Size  Used Avail Use% Mounted on
+efivarfs                                             128M   37K  128M   1% /sys/firmware/efi/efivars
+/dev/mapper/ubuntuos-root--lv                         78G   37G   42G  47% /
+/dev/sda2                                            974M  251M  656M  28% /boot
+/dev/sda1                                           1022M  6.4M 1016M   1% /boot/efi
+compsci-netapp-01:/home/users                         28T   25T  2.4T  92% /home/users
+xtmp:/xtmp_data                                      400T  250T  151T  63% /usr/project/xtmp
+compsci-netapp-02:/vol2/intrabilis/pkg/x86_64-Linux  1.7T  547G  1.2T  33% /auto/pkg
+compsci-netapp-02:/vol2/intrabilis/config            1.7T  547G  1.2T  33% /auto/config
+cgi-02:/cs/cgi/cgi                                   148G   48G  101G  32% /home/cgi
+compsci-netapp-02:/project/user1/dept                450G  408G   43G  91% /home/dept
+compsci-netapp-02:/project/user1/ftp                 450G  408G   43G  91% /home/ftp
+duke:/cs/duke/res                                    440G  305G  113G  73% /home/global
+compsci-netapp-02:/project/user1/lab                 450G  408G   43G  91% /home/lab
+compsci-netapp-02:/project/user1                     450G  408G   43G  91% /home/user1
+Disk quotas for user san53 (uid 1512070): 
+     Filesystem   space   quota   limit   grace   files   quota   limit   grace
+compsci-netapp-01:/home/users
+                 94786M    100G    100G            287k    500k    500k        
+xtmp:/xtmp_data   1169G  20480G  20480G            103k   4295m   4295m        
+       --- Writable dirs under /usr/project ---
+/usr/project/csed/108fall99
+/usr/project/acm/.TemporaryItems
+/usr/project/acm/active
+/usr/project/brd/.AppleDesktop
+/usr/project/brd/Images
+/usr/project/brd/Network Trash Folder
+/usr/project/brd/Temporary Items
+/usr/project/brd/manuals
+/usr/project/brd/.DS_Store
+/usr/project/sayan/.AppleDesktop
+/usr/project/sayan/.AppleDouble
+/usr/project/sayan/Network Trash Folder
+/usr/project/sayan/Temporary Items
+/usr/project/parr/.TemporaryItems
+/usr/project/parr/mark
+/usr/project/parr/zhao
+/usr/project/dnanano/Z46052_proof.pdf
+/usr/project/fantom/.AppleDesktop
+/usr/project/fantom/.AppleDouble
+/usr/project/fantom/Network Trash Folder
+
+--- 4. Hugging Face Auth, Model Gating & NarrativeQA Check ---
+[WARN] HF token present: False
+[PASS] HF access OK: mistralai/Mistral-Small-4-119B-2603-NVFP4 (gated=False)
+[PASS] HF access OK: mistralai/Mistral-Large-3-675B-Instruct-2512-NVFP4 (gated=False)
+[PASS] HF access OK: mistralai/Mistral-Large-4-1T-A52B-NVFP4 (gated=False)
+[PASS] HF dataset reachable: deepmind/narrativeqa (sha=2e643e73)
+
+--- 5. End-to-End Proxy + Benchmark Driver Dry-Run (CPU Mock) ---
+[PASS] bench_proxy mock smoke test succeeded (3 policies, 40 reqs)
+
+--- 6. Git Push Dry-Run & Slurm Queue ---
+[PASS] git push --dry-run origin main succeeded (EXIT trap auto-sync ready)
+     JOBID      PARTITION               NAME    STATE       TIME  NODES            TRES_PER_NODE           START_TIME   NODELIST(REASON)
+  14467831    compsci-gpu      sc_ml4_1t_8bw  PENDING       0:00      2  gres/gpu:rtx_pro_6000:4  2027-01-03T01:05:34         (Priority)
+  14467830    compsci-gpu        sc_ml3_675b  PENDING       0:00      2  gres/gpu:rtx_pro_6000:4  2027-01-02T15:29:14         (Priority)
+  14467108    compsci-gpu        rdg-ml-real  RUNNING    7:51:15      1  gres/gpu:rtx_pro_6000:1  2026-12-31T23:15:55 compsci-cluster-fitz-48
+  14467107    compsci-gpu       rdg-ml-match  RUNNING    8:16:36      1  gres/gpu:rtx_pro_6000:1  2026-12-31T22:50:34 compsci-cluster-fitz-47
+
+=== SUMMARY (CSL / compsci-login-02): FAILS=0 WARNS=0 ===
