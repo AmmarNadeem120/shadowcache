@@ -11,7 +11,30 @@
 #SBATCH --error=logs/sc_ml3_675b_%j.err
 
 set -euo pipefail
-mkdir -p logs results "/usr/project/xtmp/$USER/hf_cache"
+OUT_DIR="results/mistral_large3_675b"
+mkdir -p logs "$OUT_DIR" "/usr/project/xtmp/$USER/hf_cache"
+
+VLLM_LOG="logs/vllm_ml3_${SLURM_JOB_ID:-local}.log"
+BENCH_LOG="$OUT_DIR/bench_stdout_${SLURM_JOB_ID:-local}.log"
+VLLM_PID=""
+
+cleanup_and_push() {
+  local rc=$?
+  if [ -n "$VLLM_PID" ]; then
+    kill "$VLLM_PID" 2>/dev/null || true
+  fi
+  ray stop --force 2>/dev/null || true
+  if [ -f "$VLLM_LOG" ]; then
+    tail -n 300 "$VLLM_LOG" > "$OUT_DIR/vllm_tail_${SLURM_JOB_ID:-local}.log" || true
+  fi
+  echo "exit_code=${rc} job_id=${SLURM_JOB_ID:-local} host=$(hostname) finished=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    > "$OUT_DIR/run_status_${SLURM_JOB_ID:-local}.txt"
+  bash scripts/slurm/git_sync_results.sh \
+    "Results: Mistral-Large-3-675B (job ${SLURM_JOB_ID:-local}, rc=${rc})" "$OUT_DIR" || true
+  exit "$rc"
+}
+trap cleanup_and_push EXIT
+
 module load cuda/cuda-12.9 2>/dev/null || true
 source "$HOME/.venvs/semcache/bin/activate"
 
@@ -33,12 +56,12 @@ HEAD_IP="$(srun --nodes=1 --ntasks=1 -w "$HEAD_NODE" hostname --ip-address | awk
 echo "=== Starting 2-node Ray cluster: head=$HEAD_NODE ($HEAD_IP), worker=$WORKER_NODE ==="
 srun --nodes=1 --ntasks=1 -w "$HEAD_NODE" \
   ray start --head --node-ip-address="$HEAD_IP" --port="$RAY_PORT" --num-gpus=4 --block \
-  > "logs/ray_head_${SLURM_JOB_ID}.log" 2>&1 &
+  > "logs/ray_head_${SLURM_JOB_ID:-local}.log" 2>&1 &
 sleep 10
 
 srun --nodes=1 --ntasks=1 -w "$WORKER_NODE" \
   ray start --address="${HEAD_IP}:${RAY_PORT}" --num-gpus=4 --block \
-  > "logs/ray_worker_${SLURM_JOB_ID}.log" 2>&1 &
+  > "logs/ray_worker_${SLURM_JOB_ID:-local}.log" 2>&1 &
 sleep 10
 
 echo "=== Launching stock vLLM for $MODEL on 2x4 Blackwell (768GB, TP=4 PP=2) ==="
@@ -53,22 +76,27 @@ vllm serve "$MODEL" \
   --load-format mistral \
   --max-model-len 32768 \
   --gpu-memory-utilization 0.90 \
-  > "logs/vllm_ml3_${SLURM_JOB_ID}.log" 2>&1 &
+  > "$VLLM_LOG" 2>&1 &
 VLLM_PID=$!
-trap 'kill "$VLLM_PID" 2>/dev/null || true; ray stop --force 2>/dev/null || true' EXIT
 
 echo "Waiting for 675B vLLM /health on port $VLLM_PORT (weight load takes several minutes)..."
+READY=0
 for i in $(seq 1 360); do
   if curl -sf "http://127.0.0.1:${VLLM_PORT}/health" >/dev/null 2>&1; then
     echo "vLLM 675B ready after ${i} checks."
+    READY=1
     break
   fi
   if ! kill -0 "$VLLM_PID" 2>/dev/null; then
-    echo "ERROR: vLLM exited prematurely. Check logs/vllm_ml3_${SLURM_JOB_ID}.log" >&2
+    echo "ERROR: vLLM exited prematurely. See $VLLM_LOG" >&2
     exit 1
   fi
   sleep 10
 done
+if [ "$READY" -ne 1 ]; then
+  echo "ERROR: Timed out waiting for 675B vLLM /health" >&2
+  exit 1
+fi
 
 echo "=== Running ShadowCache Proxy Benchmark Sweep on Mistral Large 3 675B NVFP4 ==="
 python3 -u -m benchmarks.bench_proxy \
@@ -80,4 +108,4 @@ python3 -u -m benchmarks.bench_proxy \
   --n-docs 8 --q-per-doc 4 --doc-chars 40000 \
   --semantic-cap 16 --prefix-cap 4 --window-size 256 \
   --n-requests 400 --warmup 100 --concurrency 4 --max-tokens 48 \
-  --output-dir "results/mistral_large3_675b"
+  --output-dir "$OUT_DIR" 2>&1 | tee "$BENCH_LOG"

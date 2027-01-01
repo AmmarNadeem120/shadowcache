@@ -10,8 +10,30 @@
 #SBATCH --error=logs/sc_devstral2_123b_%j.err
 
 set -euo pipefail
-mkdir -p logs results "/usr/project/xtmp/$USER/hf_cache"
-nvidia-smi --query-gpu=name,memory.total,power.limit --format=csv
+OUT_DIR="results/devstral2_123b"
+mkdir -p logs "$OUT_DIR" "/usr/project/xtmp/$USER/hf_cache"
+
+VLLM_LOG="logs/vllm_devstral2_${SLURM_JOB_ID:-local}.log"
+BENCH_LOG="$OUT_DIR/bench_stdout_${SLURM_JOB_ID:-local}.log"
+VLLM_PID=""
+
+cleanup_and_push() {
+  local rc=$?
+  if [ -n "$VLLM_PID" ]; then
+    kill "$VLLM_PID" 2>/dev/null || true
+  fi
+  if [ -f "$VLLM_LOG" ]; then
+    tail -n 300 "$VLLM_LOG" > "$OUT_DIR/vllm_tail_${SLURM_JOB_ID:-local}.log" || true
+  fi
+  echo "exit_code=${rc} job_id=${SLURM_JOB_ID:-local} host=$(hostname) finished=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    > "$OUT_DIR/run_status_${SLURM_JOB_ID:-local}.txt"
+  bash scripts/slurm/git_sync_results.sh \
+    "Results: Devstral-2-123B (job ${SLURM_JOB_ID:-local}, rc=${rc})" "$OUT_DIR" || true
+  exit "$rc"
+}
+trap cleanup_and_push EXIT
+
+nvidia-smi --query-gpu=name,memory.total,power.limit --format=csv | tee "$OUT_DIR/gpu_info_${SLURM_JOB_ID:-local}.csv"
 module load cuda/cuda-12.9 2>/dev/null || true
 source "$HOME/.venvs/semcache/bin/activate"
 
@@ -35,22 +57,27 @@ vllm serve "$MODEL" \
   --load-format mistral \
   --max-model-len 32768 \
   --gpu-memory-utilization 0.92 \
-  > "logs/vllm_devstral2_${SLURM_JOB_ID}.log" 2>&1 &
+  > "$VLLM_LOG" 2>&1 &
 VLLM_PID=$!
-trap 'kill "$VLLM_PID" 2>/dev/null || true' EXIT
 
 echo "Waiting for vLLM /health on port $VLLM_PORT..."
+READY=0
 for i in $(seq 1 240); do
   if curl -sf "http://127.0.0.1:${VLLM_PORT}/health" >/dev/null 2>&1; then
     echo "vLLM ready after ${i} checks."
+    READY=1
     break
   fi
   if ! kill -0 "$VLLM_PID" 2>/dev/null; then
-    echo "ERROR: vLLM exited prematurely. Check logs/vllm_devstral2_${SLURM_JOB_ID}.log" >&2
+    echo "ERROR: vLLM exited prematurely. See $VLLM_LOG" >&2
     exit 1
   fi
   sleep 5
 done
+if [ "$READY" -ne 1 ]; then
+  echo "ERROR: Timed out waiting for vLLM /health" >&2
+  exit 1
+fi
 
 echo "=== Running ShadowCache Proxy Benchmark Sweep ==="
 python3 -u -m benchmarks.bench_proxy \
@@ -62,4 +89,4 @@ python3 -u -m benchmarks.bench_proxy \
   --n-docs 8 --q-per-doc 4 --doc-chars 40000 \
   --semantic-cap 16 --prefix-cap 4 --window-size 256 \
   --n-requests 400 --warmup 100 --concurrency 4 --max-tokens 48 \
-  --output-dir "results/devstral2_123b"
+  --output-dir "$OUT_DIR" 2>&1 | tee "$BENCH_LOG"
