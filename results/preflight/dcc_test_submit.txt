@@ -1,0 +1,12 @@
+=== DCC Test Job Submission: 2027-01-01T06:08:54Z ===
+Trying partition=scavenger-h200 (--gres=gpu:h200:1) ...
+REJECTED (scavenger-h200): sbatch: error: Account 'coursesf26ece685' is not permitted on partition 'scavenger-h200'
+sbatch: error: Batch job submission failed: Unspecified error
+Trying partition=h200-shared (--gres=gpu:h200:1) ...
+REJECTED (h200-shared): sbatch: error: Account 'coursesf26ece685' is not permitted on partition 'h200-shared'
+sbatch: error: Batch job submission failed: Unspecified error
+No H200 partition accepted account coursesf26ece685; checking allowed partitions via sinfo...
+too many arguments for keyword:show
+
+=== squeue -u san53 ===
+     JOBID        PARTITION                 NAME    STATE       TIME  NODES     NODELIST(REASON)
