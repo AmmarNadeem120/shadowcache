@@ -61,6 +61,7 @@ vllm serve "$MODEL" \
   --host 127.0.0.1 --port "$VLLM_PORT" \
   --tensor-parallel-size 4 \
   --enable-prefix-caching \
+  --kv-cache-dtype fp8 \
   --num-gpu-blocks-override "$KV_BLOCKS" \
   --tokenizer-mode mistral \
   --config-format mistral \

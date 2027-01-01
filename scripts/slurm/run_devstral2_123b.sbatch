@@ -58,6 +58,7 @@ vllm serve "$MODEL" \
   --host 127.0.0.1 --port "$VLLM_PORT" \
   --tensor-parallel-size 2 \
   --enable-prefix-caching \
+  --kv-cache-dtype fp8 \
   --num-gpu-blocks-override "$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 16 --concurrency 4)" \
   --tokenizer-mode mistral \
   --config-format mistral \
