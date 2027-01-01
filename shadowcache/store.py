@@ -37,6 +37,7 @@ class CachedAnswer:
     response_payload: dict[str, Any]
     created_at: float
     expires_at: float | None = None
+    query_preview: str = ""
 
 
 @dataclass(slots=True)
@@ -220,6 +221,7 @@ class SemanticVectorStore:
         query_vec: np.ndarray,
         response_payload: dict[str, Any],
         now: float | None = None,
+        query_preview: str = "",
     ) -> None:
         """Store an active answer payload for an admitted key_id."""
         ts = time.monotonic() if now is None else now
@@ -235,6 +237,7 @@ class SemanticVectorStore:
             response_payload=response_payload,
             created_at=ts,
             expires_at=exp,
+            query_preview=query_preview[:160],
         )
         self._centroids[key_id] = (doc_int_id, query_vec)
         if is_new:
@@ -297,3 +300,24 @@ class SemanticVectorStore:
 
     def active_centroid_count(self) -> int:
         return len(self._centroids)
+
+    def doc_label_for_int(self, doc_int_id: int) -> str:
+        tok = self._int_to_doc.get(doc_int_id)
+        return tok[1] if tok else f"doc_{doc_int_id}"
+
+    def snapshot_active_answers(self) -> list[dict[str, Any]]:
+        now = time.monotonic()
+        out: list[dict[str, Any]] = []
+        for k, ans in self._answers.items():
+            out.append(
+                {
+                    "key_id": k,
+                    "doc_int_id": ans.doc_int_id,
+                    "doc_id": ans.doc_key,
+                    "namespace": ans.namespace,
+                    "doc_version": ans.doc_version,
+                    "query_preview": ans.query_preview,
+                    "age_sec": round(max(0.0, now - ans.created_at), 1),
+                }
+            )
+        return out

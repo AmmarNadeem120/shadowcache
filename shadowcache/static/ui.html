@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ShadowCache Console</title>
+  <style>
+    :root {
+      --bg: #f6f7f8;
+      --surface: #ffffff;
+      --border: #dfe3e8;
+      --text: #161b22;
+      --muted: #57606a;
+      --hit: #0f766e;
+      --hit-bg: #e6f6f4;
+      --warm: #b45309;
+      --warm-bg: #fef3c7;
+      --cold: #b91c1c;
+      --cold-bg: #fee2e2;
+      --accent: #1d4ed8;
+      --accent-bg: #eff6ff;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; font-family: var(--sans); color: var(--text); background: var(--bg); }
+    body { display: flex; flex-direction: column; overflow: hidden; }
+
+    header {
+      height: 52px; flex-shrink: 0; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--hit); }
+    .model-tag { font-family: var(--mono); font-size: 12px; color: var(--muted); max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .toolbar { display: flex; align-items: center; gap: 8px; }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--bg); }
+    .seg button {
+      border: 0; background: transparent; padding: 6px 11px; font-size: 12px; font-weight: 500;
+      color: var(--muted); cursor: pointer; border-right: 1px solid var(--border);
+    }
+    .seg button:last-child { border-right: 0; }
+    .seg button.active { background: var(--text); color: #fff; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 6px;
+      padding: 6px 11px; font-size: 12px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: #f0f2f5; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: #1e40af; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    main {
+      flex: 1; min-height: 0; display: grid; grid-template-columns: 240px 1fr 390px;
+    }
+    @media (max-width: 1080px) {
+      body { overflow: auto; }
+      main { grid-template-columns: 1fr; height: auto; }
+    }
+
+    aside, section { min-height: 0; display: flex; flex-direction: column; }
+    .docs-pane { background: var(--surface); border-right: 1px solid var(--border); }
+    .chat-pane { background: var(--bg); border-right: 1px solid var(--border); }
+    .tel-pane { background: var(--surface); }
+
+    .pane-head {
+      height: 40px; flex-shrink: 0; padding: 0 12px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted);
+    }
+
+    .doc-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .doc-item {
+      border: 1px solid transparent; border-radius: 6px; padding: 8px 10px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 3px; text-align: left; background: transparent; width: 100%;
+    }
+    .doc-item:hover { background: var(--bg); }
+    .doc-item.active { background: var(--accent-bg); border-color: #bfdbfe; }
+    .doc-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .doc-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .kv-pill {
+      font-family: var(--mono); font-size: 10px; padding: 1px 5px; border-radius: 4px;
+      background: #eef0f3; color: var(--muted);
+    }
+    .kv-pill.warm { background: var(--warm-bg); color: var(--warm); }
+    .doc-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .doc-actions { padding: 8px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+
+    .chat-log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 820px; display: flex; flex-direction: column; gap: 4px; }
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg.assistant { align-self: flex-start; align-items: flex-start; width: 100%; }
+    .bubble {
+      padding: 10px 13px; border-radius: 8px; font-size: 14px; line-height: 1.5; white-space: pre-wrap;
+      border: 1px solid var(--border); background: var(--surface);
+    }
+    .msg.user .bubble { background: var(--text); color: #fff; border-color: var(--text); }
+    .msg-meta { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .badge { padding: 2px 6px; border-radius: 4px; font-weight: 600; font-size: 10px; }
+    .badge.HIT { background: var(--hit-bg); color: var(--hit); }
+    .badge.WARM_KV { background: var(--warm-bg); color: var(--warm); }
+    .badge.COLD_PREFILL { background: var(--cold-bg); color: var(--cold); }
+    .badge.BYPASS { background: #e5e7eb; color: #374151; }
+
+    .quick-prompts { padding: 8px 16px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface); border-radius: 6px;
+      padding: 4px 8px; font-size: 12px; color: var(--muted); cursor: pointer;
+    }
+    .chip:hover { color: var(--text); border-color: #9ca3af; }
+
+    .composer { padding: 10px 16px 14px; display: flex; gap: 8px; align-items: flex-end; }
+    .composer textarea {
+      flex: 1; resize: none; height: 42px; padding: 10px 12px; border-radius: 6px;
+      border: 1px solid var(--border); font-family: var(--sans); font-size: 14px; background: var(--surface);
+    }
+    .composer textarea:focus { outline: 2px solid #93c5fd; border-color: var(--accent); }
+
+    .tel-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .kpi { border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; background: var(--bg); }
+    .kpi-label { font-size: 11px; color: var(--muted); }
+    .kpi-val { font-family: var(--mono); font-size: 18px; font-weight: 700; margin-top: 2px; }
+
+    .subhead { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .kv-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+    .slot-bars { display: flex; flex-direction: column; gap: 6px; }
+    .bar-row { display: grid; grid-template-columns: 74px 1fr 34px; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; }
+    .bar-track { height: 10px; background: #eef0f3; border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--hit); transition: width 0.2s ease; }
+
+    .trace-list { display: flex; flex-direction: column; gap: 4px; }
+    .trace-row {
+      display: grid; grid-template-columns: 76px 56px 1fr 56px; align-items: center; gap: 6px;
+      font-family: var(--mono); font-size: 11px; padding: 4px 6px; border-bottom: 1px solid #f0f2f5;
+    }
+    .trace-q { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-family: var(--sans); }
+
+    dialog { border: 1px solid var(--border); border-radius: 8px; padding: 16px; width: min(560px, 92vw); }
+    dialog textarea, dialog input { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-family: var(--sans); font-size: 13px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <span>ShadowCache</span>
+      <span class="model-tag" id="modelTag">loading model...</span>
+    </div>
+    <div class="toolbar">
+      <div class="seg" id="policySeg">
+        <button data-policy="shadowcache" class="active">ShadowCache</button>
+        <button data-policy="lfu">LFU</button>
+        <button data-policy="bypass">Bypass</button>
+      </div>
+      <button class="btn" id="burstBtn" title="Send 40 concurrent shared-document requests">Run 40-Req Burst</button>
+      <button class="btn" id="resetBtn" title="Reset semantic cache and telemetry">Reset</button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="docs-pane">
+      <div class="pane-head">
+        <span>Shared Documents (D=8)</span>
+        <span id="kvCapLabel">KV C_p=4</span>
+      </div>
+      <div class="doc-list" id="docList"></div>
+      <div class="doc-actions">
+        <button class="btn" id="addDocBtn">+ Custom Document</button>
+        <button class="btn" id="invDocBtn">Invalidate Selected Doc</button>
+      </div>
+    </aside>
+
+    <section class="chat-pane">
+      <div class="pane-head">
+        <span id="activeDocTitle">Document</span>
+        <label style="display:flex;align-items:center;gap:5px;text-transform:none;font-weight:500;">
+          <input type="checkbox" id="streamToggle" checked /> Stream SSE
+        </label>
+      </div>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="quick-prompts" id="quickPrompts"></div>
+      <div class="composer">
+        <textarea id="promptInput" placeholder="Ask a question about the selected document..."></textarea>
+        <button class="btn primary" id="sendBtn">Send</button>
+      </div>
+    </section>
+
+    <aside class="tel-pane">
+      <div class="pane-head">
+        <span>Live Telemetry</span>
+        <span id="backendLabel" style="font-family:var(--mono);"></span>
+      </div>
+      <div class="tel-body">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Semantic Hit Rate</div><div class="kpi-val" id="kpiSemHit">0.0%</div></div>
+          <div class="kpi"><div class="kpi-label">Downstream KV Hit</div><div class="kpi-val" id="kpiKvHit">0.0%</div></div>
+          <div class="kpi"><div class="kpi-label">Doc Concentration (HHI)</div><div class="kpi-val" id="kpiHhi">0.000</div></div>
+          <div class="kpi"><div class="kpi-label">Calibrated P/R (4k)</div><div class="kpi-val" id="kpiPr">--</div></div>
+          <div class="kpi"><div class="kpi-label">Active Slots / Cap</div><div class="kpi-val" id="kpiSlots">0 / 0</div></div>
+          <div class="kpi"><div class="kpi-label">Optimizer Latency</div><div class="kpi-val" id="kpiOptUs">0 us</div></div>
+        </div>
+
+        <div>
+          <div class="subhead"><span>Warm in GPU KV Cache</span><span id="kvWarmCount">0 warm</span></div>
+          <div class="kv-strip" id="kvStrip"></div>
+        </div>
+
+        <div>
+          <div class="subhead"><span>Semantic Slots by Document</span><span id="swapCount">0 swaps</span></div>
+          <div class="slot-bars" id="slotBars"></div>
+        </div>
+
+        <div>
+          <div class="subhead"><span>Recent Request Trace</span><span id="reqTotal">0 reqs</span></div>
+          <div class="trace-list" id="traceList"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="docDialog">
+    <form method="dialog" id="docForm">
+      <div style="font-weight:600;margin-bottom:8px;">Add Shared Document</div>
+      <input id="newDocId" placeholder="Document ID (e.g. policy_handbook_v2)" required />
+      <textarea id="newDocBody" rows="8" placeholder="Paste long document context (system prompt, paper, manual, codebase)..." required></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" value="cancel" type="button" id="cancelDocBtn">Cancel</button>
+        <button class="btn primary" type="submit">Add Document</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const TOPICS = [
+      ["doc_00", "Reactor Coolant Spec", "primary coolant loop pressure limits, thermal margins, pump coast-down curves, and relief valve setpoints"],
+      ["doc_01", "vLLM PagedAttention", "block-table mapping, Automatic Prefix Caching LRU eviction, chunked prefill scheduling, and KV fragmentation"],
+      ["doc_02", "Mistral MoE Routing", "sparse mixture-of-experts top-k gating, expert parallelism communication, NVFP4 quantization scales, and MLA KV layout"],
+      ["doc_03", "Propulsion Telemetry", "turbopump cavitation margins, chamber pressure ramp profiles, cryogenic valve timing, and abort thresholds"],
+      ["doc_04", "Looped Transformers", "fixed-point convergence criteria, detached stabilization passes, depth extrapolation bounds, and memory reuse"],
+      ["doc_05", "Grid Dispatch Manual", "frequency regulation reserves, battery inverter ramp limits, transmission congestion pricing, and black-start relays"],
+      ["doc_06", "Order Book Engine", "matching engine tail latency, lock-free ring buffers, kernel bypass NIC queues, and risk-check circuit breakers"],
+      ["doc_07", "Orbital Guidance", "attitude control thruster duty cycles, star-tracker covariance updates, delta-v budgets, and eclipse power modes"],
+    ];
+
+    const DOCS = TOPICS.map(function(entry, idx) {
+      const id = entry[0], title = entry[1], focus = entry[2];
+      const para = "[" + title + " | ID " + id + "] Technical reference covering " + focus + ". Detailed engineering limits, nominal operating envelopes, fault recovery steps, and verified acceptance criteria for subsystem S0" + idx + ". ";
+      const body = "You are a concise technical assistant. Answer directly using only the provided document.\n\n" + para.repeat(90);
+      return {
+        id: id,
+        title: title,
+        body: body,
+        questions: [
+          "What is the primary operating limit in " + title + "?",
+          "According to this document, what is the primary operating limit in " + title + "?",
+          "Summarize the fault recovery procedure for " + title + ".",
+          "What acceptance metric governs " + title + "?",
+        ],
+      };
+    });
+
+    let activeModel = "mistral";
+    let selectedDoc = DOCS[0];
+    let currentPolicy = "shadowcache";
+    let busy = false;
+
+    function byId(id) { return document.getElementById(id); }
+
+    function escHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    async function loadModel() {
+      try {
+        const r = await fetch("/v1/models");
+        if (r.ok) {
+          const d = await r.json();
+          if (d.data && d.data.length) activeModel = d.data[0].id;
+        }
+      } catch (e) {}
+      byId("modelTag").textContent = activeModel;
+    }
+
+    function renderDocs(warmDocs, slotCounts) {
+      const warmSet = new Set(warmDocs || []);
+      const counts = slotCounts || {};
+      const list = byId("docList");
+      list.innerHTML = "";
+      for (const doc of DOCS) {
+        const btn = document.createElement("button");
+        btn.className = "doc-item" + (doc.id === selectedDoc.id ? " active" : "");
+        const slots = counts[doc.id] || 0;
+        const isWarm = warmSet.has(doc.id);
+        btn.innerHTML =
+          '<div class="doc-row"><span class="doc-name">' + escHtml(doc.title) +
+          '</span><span class="kv-pill ' + (isWarm ? "warm" : "") + '">' + (isWarm ? "KV WARM" : "COLD") +
+          '</span></div><div class="doc-meta">' + escHtml(doc.id) + " · " + Math.round(doc.body.length / 4000) +
+          "k tok · " + slots + " slots</div>";
+        btn.onclick = function() { selectDoc(doc); };
+        list.appendChild(btn);
+      }
+      byId("activeDocTitle").textContent = selectedDoc.title + " (" + selectedDoc.id + ")";
+      const qp = byId("quickPrompts");
+      qp.innerHTML = "";
+      for (const q of selectedDoc.questions) {
+        const c = document.createElement("button");
+        c.className = "chip";
+        c.textContent = q;
+        c.onclick = function() { sendChat(q); };
+        qp.appendChild(c);
+      }
+    }
+
+    function selectDoc(doc) {
+      selectedDoc = doc;
+      renderDocs();
+      refreshTelemetry();
+    }
+
+    function appendMessage(role, text, metaHtml) {
+      const wrap = document.createElement("div");
+      wrap.className = "msg " + role;
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = text;
+      wrap.appendChild(bubble);
+      const metaEl = document.createElement("div");
+      metaEl.className = "msg-meta";
+      if (metaHtml) metaEl.innerHTML = metaHtml;
+      wrap.appendChild(metaEl);
+      byId("chatLog").appendChild(wrap);
+      byId("chatLog").scrollTop = byId("chatLog").scrollHeight;
+      return { bubble: bubble, metaEl: metaEl };
+    }
+
+    async function sendChat(questionText) {
+      const q = (questionText !== undefined ? questionText : byId("promptInput").value).trim();
+      if (!q || busy) return;
+      busy = true;
+      byId("sendBtn").disabled = true;
+      byId("promptInput").value = "";
+      appendMessage("user", q, "<span>" + escHtml(selectedDoc.id) + "</span>");
+      const msg = appendMessage("assistant", "...");
+
+      const stream = byId("streamToggle").checked;
+      const t0 = performance.now();
+      try {
+        const resp = await fetch("/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-ShadowCache-Doc-ID": selectedDoc.id,
+            "X-ShadowCache-Query": q,
+          },
+          body: JSON.stringify({
+            model: activeModel,
+            messages: [
+              { role: "system", content: selectedDoc.body },
+              { role: "user", content: q },
+            ],
+            temperature: 0.0,
+            max_tokens: 96,
+            stream: stream,
+          }),
+        });
+        const scStatus = resp.headers.get("X-ShadowCache-Status") || "MISS";
+        const sim = resp.headers.get("X-ShadowCache-Similarity");
+        let text = "";
+        let cachedToks = null;
+        if (stream && resp.body) {
+          msg.bubble.textContent = "";
+          const reader = resp.body.getReader();
+          const dec = new TextDecoder();
+          let buf = "";
+          while (true) {
+            const res = await reader.read();
+            if (res.done) break;
+            buf += dec.decode(res.value, { stream: true });
+            const lines = buf.split("\n");
+            buf = lines.pop() || "";
+            for (const line of lines) {
+              if (!line.startsWith("data:")) continue;
+              const raw = line.slice(5).trim();
+              if (!raw || raw === "[DONE]") continue;
+              try {
+                const chunk = JSON.parse(raw);
+                const delta = chunk.choices && chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content;
+                if (delta) {
+                  text += delta;
+                  msg.bubble.textContent = text;
+                }
+                if (chunk.usage && chunk.usage.prompt_tokens_details && chunk.usage.prompt_tokens_details.cached_tokens != null) {
+                  cachedToks = chunk.usage.prompt_tokens_details.cached_tokens;
+                }
+              } catch (e) {}
+            }
+          }
+        } else {
+          const data = await resp.json();
+          text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || JSON.stringify(data);
+          msg.bubble.textContent = text;
+          if (data.usage && data.usage.prompt_tokens_details && data.usage.prompt_tokens_details.cached_tokens != null) {
+            cachedToks = data.usage.prompt_tokens_details.cached_tokens;
+          }
+        }
+        const dtMs = (performance.now() - t0).toFixed(1);
+        const badgeKind = scStatus === "HIT" ? "HIT" : (scStatus === "BYPASS" ? "BYPASS" : (cachedToks > 0 ? "WARM_KV" : "COLD_PREFILL"));
+        const simStr = sim ? " · cos=" + sim : "";
+        const kvStr = (cachedToks != null && scStatus !== "HIT") ? " · kv_cached=" + cachedToks + " tok" : "";
+        msg.metaEl.innerHTML = '<span class="badge ' + badgeKind + '">' + badgeKind + "</span><span>" + dtMs + " ms" + simStr + kvStr + "</span>";
+      } catch (err) {
+        msg.bubble.textContent = "Request failed: " + err;
+      } finally {
+        busy = false;
+        byId("sendBtn").disabled = false;
+        await refreshTelemetry();
+      }
+    }
+
+    async function refreshTelemetry() {
+      try {
+        const r = await fetch("/shadowcache/slots");
+        if (!r.ok) return;
+        const data = await r.json();
+        const s = data.stats;
+        currentPolicy = data.policy;
+
+        for (const b of document.querySelectorAll("#policySeg button")) {
+          b.classList.toggle("active", b.dataset.policy === currentPolicy);
+        }
+        byId("kvCapLabel").textContent = "KV C_p=" + data.prefix_cap;
+        byId("backendLabel").textContent = s.vector_backend + " · " + (s.numba_jit ? "numba" : "py");
+        byId("kpiSemHit").textContent = (s.semantic_hit_rate * 100).toFixed(1) + "%";
+        byId("kpiKvHit").textContent = (s.observed_prefix_hit_rate * 100).toFixed(1) + "%";
+        byId("kpiHhi").textContent = Number(s.doc_concentration_hhi).toFixed(3);
+        const pr = s.calibrator && s.calibrator.estimated_pr_at_4k;
+        byId("kpiPr").textContent = pr != null ? Number(pr).toFixed(2) + "x" : "--";
+        byId("kpiSlots").textContent = s.active_answers + " / " + s.semantic_cap;
+        byId("kpiOptUs").textContent = Number(s.optimizer_us_per_decision).toFixed(1) + " us";
+        byId("swapCount").textContent = s.swaps_made + " swaps";
+        byId("reqTotal").textContent = s.total_requests + " reqs";
+
+        const warm = data.warm_kv_docs || [];
+        byId("kvWarmCount").textContent = warm.length + " / " + data.prefix_cap;
+        byId("kvStrip").innerHTML = warm.length
+          ? warm.map(function(d) { return '<span class="kv-pill warm">' + escHtml(d) + "</span>"; }).join("")
+          : '<span class="kv-pill">empty</span>';
+
+        const counts = {};
+        for (const sl of (data.slots || [])) counts[sl.doc_id] = (counts[sl.doc_id] || 0) + 1;
+        renderDocs(warm, counts);
+
+        const maxCap = Math.max(1, data.semantic_cap);
+        const entries = Object.entries(counts).sort(function(a, b) { return b[1] - a[1]; });
+        byId("slotBars").innerHTML = entries.length
+          ? entries.map(function(kv) {
+              const pct = Math.min(100, (kv[1] / maxCap) * 100);
+              return '<div class="bar-row"><span>' + escHtml(kv[0]) +
+                '</span><div class="bar-track"><div class="bar-fill" style="width:' + pct +
+                '%"></div></div><span>' + kv[1] + "</span></div>";
+            }).join("")
+          : '<div style="font-size:12px;color:var(--muted);">No cached answers yet.</div>';
+
+        const trace = (data.recent_events || []).slice(0, 14);
+        byId("traceList").innerHTML = trace.map(function(ev) {
+          return '<div class="trace-row"><span class="badge ' + escHtml(ev.status) + '">' + escHtml(ev.status) +
+            "</span><span>" + escHtml(ev.doc_id) + '</span><span class="trace-q" title="' + escHtml(ev.query) +
+            '">' + escHtml(ev.query) + "</span><span>" + ev.latency_ms + "ms</span></div>";
+        }).join("");
+      } catch (e) {}
+    }
+
+    async function runBurst() {
+      if (busy) return;
+      busy = true;
+      byId("burstBtn").disabled = true;
+      byId("burstBtn").textContent = "Running burst...";
+      try {
+        const jobs = [];
+        for (let s = 0; s < 14; s++) {
+          const doc = DOCS[s % DOCS.length];
+          for (let q = 0; q < 3 && jobs.length < 40; q++) {
+            jobs.push({ doc: doc, q: doc.questions[q % doc.questions.length] });
+          }
+        }
+        let idx = 0;
+        async function worker() {
+          while (idx < jobs.length) {
+            const cur = jobs[idx++];
+            await fetch("/v1/chat/completions", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-ShadowCache-Doc-ID": cur.doc.id,
+                "X-ShadowCache-Query": cur.q,
+              },
+              body: JSON.stringify({
+                model: activeModel,
+                messages: [
+                  { role: "system", content: cur.doc.body },
+                  { role: "user", content: cur.q },
+                ],
+                temperature: 0.0,
+                max_tokens: 32,
+                stream: false,
+              }),
+            });
+            if (idx % 4 === 0) refreshTelemetry();
+          }
+        }
+        await Promise.all([worker(), worker(), worker(), worker()]);
+      } finally {
+        busy = false;
+        byId("burstBtn").disabled = false;
+        byId("burstBtn").textContent = "Run 40-Req Burst";
+        await refreshTelemetry();
+      }
+    }
+
+    for (const btn of document.querySelectorAll("#policySeg button")) {
+      btn.onclick = async function() {
+        if (busy) return;
+        await fetch("/admin/reset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ policy: btn.dataset.policy }),
+        });
+        await refreshTelemetry();
+      };
+    }
+
+    byId("resetBtn").onclick = async function() {
+      if (busy) return;
+      await fetch("/admin/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      byId("chatLog").innerHTML = "";
+      await refreshTelemetry();
+    };
+
+    byId("invDocBtn").onclick = async function() {
+      await fetch("/admin/invalidate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ doc_id: selectedDoc.id }),
+      });
+      await refreshTelemetry();
+    };
+
+    byId("addDocBtn").onclick = function() { byId("docDialog").showModal(); };
+    byId("cancelDocBtn").onclick = function() { byId("docDialog").close(); };
+    byId("docForm").onsubmit = function(e) {
+      e.preventDefault();
+      const id = byId("newDocId").value.trim().replace(/\s+/g, "_");
+      const body = byId("newDocBody").value.trim();
+      if (!id || !body) return;
+      const doc = { id: id, title: id, body: body, questions: ["Summarize " + id + ".", "What are the main constraints in " + id + "?"] };
+      DOCS.unshift(doc);
+      selectedDoc = doc;
+      byId("newDocId").value = "";
+      byId("newDocBody").value = "";
+      byId("docDialog").close();
+      renderDocs();
+    };
+
+    byId("sendBtn").onclick = function() { sendChat(); };
+    byId("burstBtn").onclick = function() { runBurst(); };
+    byId("promptInput").addEventListener("keydown", function(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendChat();
+      }
+    });
+
+    loadModel().then(function() {
+      renderDocs();
+      refreshTelemetry();
+      setInterval(refreshTelemetry, 2500);
+    });
+  </script>
+</body>
+</html>

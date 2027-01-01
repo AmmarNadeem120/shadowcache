@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections import Counter, OrderedDict
+from collections import Counter, OrderedDict, deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import threading
@@ -615,6 +615,7 @@ class ShadowCacheController:
         self.observed_prefix_hits: int = 0
         self.observed_prefix_misses: int = 0
         self.invalidations: int = 0
+        self.recent_events: deque[dict[str, Any]] = deque(maxlen=40)
 
         if config.policy in ("shadowcache", "direct_only"):
             warmup_jit_kernels()
@@ -646,6 +647,7 @@ class ShadowCacheController:
             self.observed_prefix_hits = 0
             self.observed_prefix_misses = 0
             self.invalidations = 0
+            self.recent_events.clear()
             if self.config.policy in ("shadowcache", "direct_only"):
                 warmup_jit_kernels()
 
@@ -687,6 +689,18 @@ class ShadowCacheController:
                 )
                 self.policy.on_hit(ev)
                 self.semantic_hits += 1
+                self.recent_events.appendleft(
+                    {
+                        "ts": round(time.time(), 2),
+                        "doc_id": doc_key,
+                        "query": query_text[:110],
+                        "status": "HIT",
+                        "similarity": round(hit.similarity, 4),
+                        "latency_ms": 1.0,
+                        "prompt_tokens": prompt_tokens_est,
+                        "cached_tokens": prompt_tokens_est,
+                    }
+                )
                 return LookupOutcome(hit=True, doc_int_id=doc_int_id, query_vec=q_vec, lookup_hit=hit)
 
             return LookupOutcome(hit=False, doc_int_id=doc_int_id, query_vec=q_vec, lookup_hit=None)
@@ -703,6 +717,7 @@ class ShadowCacheController:
         prompt_tokens: int,
         cached_prompt_tokens: int | None,
         output_tokens: int = 0,
+        query_text: str = "",
     ) -> None:
         """Update physics calibrator, shadow LRU, and execute admission/eviction after upstream LLM call."""
         with self._lock:
@@ -719,6 +734,18 @@ class ShadowCacheController:
                 self.observed_prefix_misses += 1
 
             self.calibrator.observe(latency_sec=latency_sec, prompt_tokens=prompt_tokens, prefix_hit=prefix_hit)
+            self.recent_events.appendleft(
+                {
+                    "ts": round(time.time(), 2),
+                    "doc_id": doc_key,
+                    "query": query_text[:110],
+                    "status": "WARM_KV" if prefix_hit else "COLD_PREFILL",
+                    "similarity": None,
+                    "latency_ms": round(latency_sec * 1000.0, 1),
+                    "prompt_tokens": prompt_tokens,
+                    "cached_tokens": cached_prompt_tokens if cached_prompt_tokens is not None else (prompt_tokens if prefix_hit else 0),
+                }
+            )
             if self.config.policy == "bypass" or self.config.semantic_cap == 0:
                 return
 
@@ -739,7 +766,7 @@ class ShadowCacheController:
                 admitted, _ = self.policy.on_miss(ev)
                 if admitted:
                     self.store.put_answer(
-                        kid, doc_int_id, namespace, doc_key, doc_version, query_vec, response_payload
+                        kid, doc_int_id, namespace, doc_key, doc_version, query_vec, response_payload, query_preview=query_text
                     )
                 self._enforce_capacity_locked()
                 return
@@ -768,6 +795,7 @@ class ShadowCacheController:
                     doc_version,
                     query_vec,
                     response_payload,
+                    query_text,
                     docs_c,
                     keys_c,
                     ps_c,
@@ -782,7 +810,7 @@ class ShadowCacheController:
             admitted, _ = self.policy.on_miss(ev)
             if admitted:
                 self.store.put_answer(
-                    kid, doc_int_id, namespace, doc_key, doc_version, query_vec, response_payload
+                    kid, doc_int_id, namespace, doc_key, doc_version, query_vec, response_payload, query_preview=query_text
                 )
             self._enforce_capacity_locked()
 
@@ -794,6 +822,7 @@ class ShadowCacheController:
         doc_version: str,
         query_vec: np.ndarray,
         response_payload: dict[str, Any],
+        query_text: str,
         docs_c: np.ndarray,
         keys_c: np.ndarray,
         ps_c: np.ndarray,
@@ -833,6 +862,7 @@ class ShadowCacheController:
                         doc_version,
                         query_vec,
                         response_payload,
+                        query_preview=query_text,
                     )
                     if plan_pair is not None:
                         d_in, d_out = plan_pair
@@ -926,6 +956,23 @@ class ShadowCacheController:
                     "cumulative_prefix_hit_rate": vllm_m.cumulative_prefix_hit_rate if vllm_m else None,
                     "kv_cache_usage_perc": vllm_m.kv_cache_usage_perc if vllm_m else None,
                 },
+            }
+
+    def slots_snapshot(self) -> dict[str, Any]:
+        with self._lock:
+            answers = self.store.snapshot_active_answers()
+            win_counts = self.policy.window.key_counts
+            for item in answers:
+                item["window_freq"] = int(win_counts.get(item["key_id"], 0))
+            warm_kv_docs = [self.store.doc_label_for_int(d) for d in self.shadow_prefix.snapshot()]
+            return {
+                "policy": self.policy.name,
+                "semantic_cap": self.config.semantic_cap,
+                "prefix_cap": self.config.prefix_cap,
+                "warm_kv_docs": warm_kv_docs,
+                "slots": answers,
+                "recent_events": list(self.recent_events),
+                "stats": self.stats(),
             }
 
     def prometheus_metrics(self) -> str:

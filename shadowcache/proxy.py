@@ -10,7 +10,8 @@ from typing import Any, AsyncIterator
 import uuid
 
 from fastapi import FastAPI, Request as FastAPIRequest, Response
-from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
+from pathlib import Path
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, StreamingResponse
 import httpx
 
 from .config import ShadowCacheConfig
@@ -330,6 +331,7 @@ def create_app(
                         prompt_tokens=p_toks,
                         cached_prompt_tokens=cached_toks,
                         output_tokens=out_toks,
+                        query_text=extracted.query_text or "",
                     )
 
             return StreamingResponse(
@@ -359,6 +361,7 @@ def create_app(
                     prompt_tokens=p_toks,
                     cached_prompt_tokens=cached_toks,
                     output_tokens=out_toks,
+                    query_text=extracted.query_text or "",
                 )
             except Exception:
                 pass
@@ -444,6 +447,20 @@ def create_app(
             prefix_cap=body.get("prefix_cap"),
         )
         return JSONResponse({"status": "reset", "policy": controller.policy.name})
+
+    _ui_file = Path(__file__).resolve().parent / "static" / "ui.html"
+
+    @app.get("/")
+    async def root_redirect() -> RedirectResponse:
+        return RedirectResponse(url="/ui")
+
+    @app.get("/ui")
+    async def serve_ui() -> HTMLResponse:
+        return HTMLResponse(_ui_file.read_text(encoding="utf-8"))
+
+    @app.get("/shadowcache/slots")
+    async def shadowcache_slots() -> JSONResponse:
+        return JSONResponse(controller.slots_snapshot())
 
     @app.get("/shadowcache/stats")
     async def shadowcache_stats() -> JSONResponse:
