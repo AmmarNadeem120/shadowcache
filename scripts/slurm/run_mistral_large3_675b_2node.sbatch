@@ -43,8 +43,8 @@ source "$HOME/.venvs/semcache/bin/activate"
 export HF_HOME="/usr/project/xtmp/$USER/hf_cache"
 export TOKENIZERS_PARALLELISM=false
 export VLLM_USE_FLASHINFER_SAMPLER=0
-export VLLM_NVFP4_GEMM_BACKEND=cutlass
-export VLLM_USE_FLASHINFER_MOE_FP4=0
+export FLASHINFER_WORKSPACE_BASE="/usr/project/xtmp/$USER/flashinfer_cache"
+mkdir -p "$FLASHINFER_WORKSPACE_BASE"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export PYTHONPATH="$PWD:${PYTHONPATH:-}"
 nvidia-smi --query-gpu=name,memory.total,power.limit --format=csv | tee "$OUT_DIR/gpu_info_${SLURM_JOB_ID:-local}.csv"
@@ -82,6 +82,7 @@ vllm serve "$MODEL" \
   --tokenizer-mode mistral \
   --config-format mistral \
   --load-format mistral \
+  --kernel-config '{"enable_flashinfer_autotune": false}' \
   --max-model-len 32768 \
   --gpu-memory-utilization 0.90 \
   > "$VLLM_LOG" 2>&1 &

@@ -66,11 +66,16 @@ fail() { echo "[FAIL] $*"; FAILS=$((FAILS + 1)); }
   export PYTHONPATH="$PWD:${PYTHONPATH:-}"
   export TOKENIZERS_PARALLELISM=false
 
-  # Check flashinfer + flashinfer_jit_cache.__version__ (root cause of CSL job 14469594)
-  if ! python3 -c "import flashinfer, flashinfer_jit_cache; v = flashinfer_jit_cache.__version__; print('flashinfer:', flashinfer.__version__, 'jit_cache:', v)" 2>/dev/null; then
+  # Check flashinfer + flashinfer_jit_cache + flashinfer_cubin version alignment
+  if ! python3 -c "import importlib.metadata as md, flashinfer, flashinfer_jit_cache; v=flashinfer.__version__; jc=flashinfer_jit_cache.__version__; cb=md.version('flashinfer-cubin'); assert jc==v and cb==v, f'mismatch fi={v} jc={jc} cubin={cb}'" 2>/dev/null; then
     if [ "$DO_FIX" -eq 1 ]; then
-      echo "[INFO] --fix enabled: installing flashinfer-jit-cache from cu130 index..."
-      pip install --quiet flashinfer-jit-cache --extra-index-url https://flashinfer.ai/whl/cu130 || true
+      echo "[INFO] --fix enabled: aligning flashinfer-jit-cache & flashinfer-cubin with flashinfer-python..."
+      FI_VER="$(python3 -c 'import flashinfer; print(flashinfer.__version__)' 2>/dev/null || echo '')"
+      if [ -n "$FI_VER" ]; then
+        pip install --quiet "flashinfer-jit-cache==$FI_VER" "flashinfer-cubin==$FI_VER" --extra-index-url https://flashinfer.ai/whl/cu130 || vllm download-kernels || true
+      else
+        pip install --quiet flashinfer-jit-cache flashinfer-cubin --extra-index-url https://flashinfer.ai/whl/cu130 || vllm download-kernels || true
+      fi
     fi
   fi
 
@@ -102,6 +107,17 @@ for mod_name, required in checks:
         if mod_name == "flashinfer_jit_cache" and not hasattr(m, "__version__"):
             raise AttributeError("module 'flashinfer_jit_cache' has no attribute '__version__'")
         print(f"[PASS] import {mod_name} ({ver})")
+try:
+    import importlib.metadata as md, flashinfer
+    fi_v = flashinfer.__version__
+    cb_v = md.version("flashinfer-cubin")
+    jc_v = md.version("flashinfer-jit-cache")
+    if cb_v != fi_v or jc_v != fi_v:
+        print(f"[WARN] FlashInfer version mismatch: python={fi_v} cubin={cb_v} jit-cache={jc_v} (run with --fix)")
+    else:
+        print(f"[PASS] FlashInfer kernels aligned ({fi_v})")
+except Exception as exc:
+    print(f"[WARN] FlashInfer kernel alignment check: {exc}")
     except Exception as exc:
         tag = "FAIL" if required else "WARN"
         print(f"[{tag}] import {mod_name}: {exc}")

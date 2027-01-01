@@ -41,9 +41,9 @@ source "$HOME/.venvs/semcache/bin/activate"
 export HF_HOME="/usr/project/xtmp/$USER/hf_cache"
 export TOKENIZERS_PARALLELISM=false
 export VLLM_USE_FLASHINFER_SAMPLER=0
-export VLLM_NVFP4_GEMM_BACKEND=cutlass
-export VLLM_USE_FLASHINFER_MOE_FP4=0
-export FLASHINFER_WORKSPACE_BASE="/tmp/flashinfer-$USER-${SLURM_JOB_ID:-0}"
+export VLLM_ENGINE_READY_TIMEOUT_S=7200
+export FLASHINFER_WORKSPACE_BASE="/usr/project/xtmp/$USER/flashinfer_cache"
+mkdir -p "$FLASHINFER_WORKSPACE_BASE"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export PYTHONPATH="$PWD:${PYTHONPATH:-}"
 
@@ -61,6 +61,7 @@ vllm serve "$MODEL" \
   --tokenizer-mode mistral \
   --config-format mistral \
   --load-format mistral \
+  --kernel-config '{"enable_flashinfer_autotune": false}' \
   --max-model-len 32768 \
   --gpu-memory-utilization 0.92 \
   > "$VLLM_LOG" 2>&1 &
@@ -68,7 +69,7 @@ VLLM_PID=$!
 
 echo "Waiting for vLLM /health on port $VLLM_PORT..."
 READY=0
-for i in $(seq 1 720); do
+for i in $(seq 1 1440); do
   if curl -sf "http://127.0.0.1:${VLLM_PORT}/health" >/dev/null 2>&1; then
     echo "vLLM ready after ${i} checks."
     READY=1
