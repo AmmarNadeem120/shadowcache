@@ -4,7 +4,7 @@
 #SBATCH --nodes=1
 #SBATCH --gres=gpu:rtx_pro_6000:2
 #SBATCH --cpus-per-task=12
-#SBATCH --mem=160G
+#SBATCH --mem=88G
 #SBATCH --time=12:00:00
 #SBATCH --output=logs/sc_devstral2_123b_%j.out
 #SBATCH --error=logs/sc_devstral2_123b_%j.err
@@ -42,6 +42,7 @@ export TOKENIZERS_PARALLELISM=false
 export VLLM_USE_FLASHINFER_SAMPLER=0
 export FLASHINFER_WORKSPACE_BASE="/tmp/flashinfer-$USER-${SLURM_JOB_ID:-0}"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export PYTHONPATH="$PWD:${PYTHONPATH:-}"
 
 MODEL="mistralai/Devstral-2-123B-Instruct-2512"
 VLLM_PORT=8000

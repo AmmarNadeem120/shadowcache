@@ -3,7 +3,7 @@
 #SBATCH --partition=compsci-gpu
 #SBATCH --gres=gpu:rtx_pro_6000:1
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=96G
+#SBATCH --mem=48G
 #SBATCH --time=12:00:00
 #SBATCH --output=logs/sc_ms4_119b_%j.out
 #SBATCH --error=logs/sc_ms4_119b_%j.err
@@ -41,6 +41,7 @@ export TOKENIZERS_PARALLELISM=false
 export VLLM_USE_FLASHINFER_SAMPLER=0
 export FLASHINFER_WORKSPACE_BASE="/tmp/flashinfer-$USER-${SLURM_JOB_ID:-0}"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export PYTHONPATH="$PWD:${PYTHONPATH:-}"
 
 MODEL="mistralai/Mistral-Small-4-119B-2603-NVFP4"
 VLLM_PORT=8000

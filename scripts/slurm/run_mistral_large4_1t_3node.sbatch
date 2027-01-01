@@ -5,7 +5,7 @@
 #SBATCH --ntasks-per-node=1
 #SBATCH --gres=gpu:rtx_pro_6000:4
 #SBATCH --cpus-per-task=16
-#SBATCH --mem=256G
+#SBATCH --mem=100G
 #SBATCH --time=12:00:00
 #SBATCH --output=logs/sc_ml4_1t_12bw_%j.out
 #SBATCH --error=logs/sc_ml4_1t_12bw_%j.err
@@ -45,6 +45,8 @@ export TOKENIZERS_PARALLELISM=false
 export VLLM_USE_FLASHINFER_SAMPLER=0
 export VLLM_ENGINE_READY_TIMEOUT_S=6000
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export PYTHONPATH="$PWD:${PYTHONPATH:-}"
+nvidia-smi --query-gpu=name,memory.total,power.limit --format=csv | tee "$OUT_DIR/gpu_info_${SLURM_JOB_ID:-local}.csv"
 
 MODEL="mistralai/Mistral-Large-4-1T-A52B-NVFP4"
 VLLM_PORT=8000
