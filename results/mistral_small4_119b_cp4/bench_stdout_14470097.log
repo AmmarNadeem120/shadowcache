@@ -1,0 +1,22 @@
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 14190.43it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/users/san53/shadowcache/shadowcache/embedder.py:77: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  self.dim = int(self._model.get_sentence_embedding_dimension() or 384)
+[NarrativeQA] Loaded 8 docs (mean_chars=48118, q_per_doc=4)
+[s=42 bypass          ] wall= 41.64s | p95= 1142.4ms | sem=  0.0% | kv= 86.5% | uncached=   484217 | F1=0.722 | HHI=0.000 | J=12472.8
+[s=42 lfu             ] wall= 27.78s | p95= 1224.1ms | sem= 45.7% | kv= 82.1% | uncached=   356173 | F1=0.727 | HHI=0.164 | J= 8259.4
+[s=42 doc_lfu         ] wall= 19.97s | p95=  853.1ms | sem= 44.3% | kv= 91.3% | uncached=   177492 | F1=0.719 | HHI=0.227 | J= 5991.6
+[s=42 direct_only     ] wall= 27.22s | p95= 1205.4ms | sem= 45.0% | kv= 82.2% | uncached=   357528 | F1=0.716 | HHI=0.203 | J= 8159.2
+[s=42 shadowcache     ] wall= 23.60s | p95= 1030.4ms | sem= 44.3% | kv= 86.7% | uncached=   270112 | F1=0.707 | HHI=0.188 | J= 7079.8
+[s=43 bypass          ] wall= 44.96s | p95= 1251.5ms | sem=  0.0% | kv= 85.2% | uncached=   529074 | F1=0.736 | HHI=0.000 | J=13477.4
+[s=43 lfu             ] wall= 24.96s | p95= 1281.4ms | sem= 50.7% | kv= 82.4% | uncached=   311494 | F1=0.730 | HHI=0.195 | J= 7486.4
+[s=43 doc_lfu         ] wall= 21.35s | p95= 1162.5ms | sem= 49.3% | kv= 87.9% | uncached=   216332 | F1=0.702 | HHI=0.242 | J= 6393.9
+[s=43 direct_only     ] wall= 20.71s | p95= 1099.4ms | sem= 54.7% | kv= 85.4% | uncached=   234234 | F1=0.760 | HHI=0.188 | J= 6203.9
+[s=43 shadowcache     ] wall= 19.19s | p95=  967.7ms | sem= 53.7% | kv= 88.5% | uncached=   189191 | F1=0.766 | HHI=0.211 | J= 5754.5
+[s=44 bypass          ] wall= 41.02s | p95= 1080.9ms | sem=  0.0% | kv= 88.3% | uncached=   417125 | F1=0.717 | HHI=0.000 | J=12241.1
+[s=44 lfu             ] wall= 24.40s | p95= 1110.9ms | sem= 47.0% | kv= 84.7% | uncached=   293510 | F1=0.713 | HHI=0.195 | J= 7319.1
+[s=44 doc_lfu         ] wall= 23.92s | p95=  997.8ms | sem= 41.0% | kv= 88.4% | uncached=   246497 | F1=0.685 | HHI=0.273 | J= 7170.4
+[s=44 direct_only     ] wall= 24.50s | p95= 1098.6ms | sem= 47.7% | kv= 84.2% | uncached=   298507 | F1=0.716 | HHI=0.188 | J= 7350.3
+[s=44 shadowcache     ] wall= 23.14s | p95=  984.1ms | sem= 48.7% | kv= 85.8% | uncached=   264172 | F1=0.729 | HHI=0.195 | J= 6944.4
+
+Saved results to results/mistral_small4_119b_cp4/bench_mistralai_Mistral-Small-4-119B-2603-NVFP4_narrativeqa_predictable_sequences_s42_43_44.csv and results/mistral_small4_119b_cp4/bench_mistralai_Mistral-Small-4-119B-2603-NVFP4_narrativeqa_predictable_sequences_s42_43_44.json
