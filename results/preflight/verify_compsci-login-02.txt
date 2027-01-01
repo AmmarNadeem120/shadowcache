@@ -1,0 +1,131 @@
+=== ShadowCache Run Audit: 2027-01-01T09:08:21Z on compsci-login-02 ===
+
+=== 1. Active & Pending ShadowCache Jobs ===
+     JOBID      PARTITION               NAME    STATE       TIME  NODES            TRES_PER_NODE           START_TIME   NODELIST(REASON)
+  14467831    compsci-gpu      sc_ml4_1t_8bw  PENDING       0:00      2  gres/gpu:rtx_pro_6000:4  2027-01-03T01:05:34         (Priority)
+  14467830    compsci-gpu        sc_ml3_675b  PENDING       0:00      2  gres/gpu:rtx_pro_6000:4  2027-01-02T15:29:14         (Priority)
+  14467108    compsci-gpu        rdg-ml-real  RUNNING    4:52:26      1  gres/gpu:rtx_pro_6000:1  2026-12-31T23:15:55 compsci-cluster-fitz-48
+  14469137    compsci-gpu        sc_ms4_119b  RUNNING      10:56      1  gres/gpu:rtx_pro_6000:1  2027-01-01T03:57:25 compsci-cluster-fitz-49
+  14467107    compsci-gpu       rdg-ml-match  RUNNING    5:17:47      1  gres/gpu:rtx_pro_6000:1  2026-12-31T22:50:34 compsci-cluster-fitz-47
+
+=== 2. Job Config Audit (scontrol show job for sc_* jobs) ===
+>>> Job 14467831
+JobId=14467831 JobName=sc_ml4_1t_8bw
+   JobState=PENDING Reason=Priority Dependency=(null)
+   RunTime=00:00:00 TimeLimit=12:00:00 TimeMin=N/A
+   StartTime=2027-01-03T01:05:34 EndTime=2027-01-03T13:05:34 Deadline=N/A
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList= SchedNodeList=compsci-cluster-fitz-[45-46]
+   ReqTRES=cpu=32,mem=200G,node=2,billing=32,gres/gpu=8,gres/gpu:rtx_pro_6000=8
+   AllocTRES=(null)
+   Command=/home/users/san53/shadowcache/scripts/slurm/run_mistral_large4_1t_2node.sbatch
+>>> Job 14467830
+JobId=14467830 JobName=sc_ml3_675b
+   JobState=PENDING Reason=Priority Dependency=(null)
+   RunTime=00:00:00 TimeLimit=12:00:00 TimeMin=N/A
+   StartTime=2027-01-02T15:29:14 EndTime=2027-01-03T03:29:14 Deadline=N/A
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList= SchedNodeList=compsci-cluster-fitz-[47,49]
+   ReqTRES=cpu=32,mem=200G,node=2,billing=32,gres/gpu=8,gres/gpu:rtx_pro_6000=8
+   AllocTRES=(null)
+   Command=/home/users/san53/shadowcache/scripts/slurm/run_mistral_large3_675b_2node.sbatch
+>>> Job 14469137
+JobId=14469137 JobName=sc_ms4_119b
+   JobState=RUNNING Reason=None Dependency=(null)
+   RunTime=00:10:56 TimeLimit=12:00:00 TimeMin=N/A
+   StartTime=2027-01-01T03:57:25 EndTime=2027-01-01T15:57:25 Deadline=N/A
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=compsci-cluster-fitz-49
+   ReqTRES=cpu=8,mem=48G,node=1,billing=8,gres/gpu=1,gres/gpu:rtx_pro_6000=1
+   AllocTRES=cpu=8,mem=48G,node=1,billing=8,gres/gpu=1,gres/gpu:rtx_pro_6000=1
+   Command=/home/users/san53/shadowcache/scripts/slurm/run_mistral_small4_119b.sbatch
+
+=== 3. HF Weight Cache Footprint (/usr/project/xtmp/san53/hf_cache) ===
+2.2G	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Large-3-675B-Instruct-2512-NVFP4
+240K	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Nemo-Instruct-2407
+260K	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Small-24B-Instruct-2501
+5.1M	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Small-4-119B-2603-NVFP4
+5.0M	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--NemoChonk-Nano-95B-A7B-Preview
+
+=== 4. Background Prefetch Status ===
+(no active snapshot_download process)
+--- Tail of /usr/project/xtmp/san53/prefetch_csl.log ---
+Fetching 284 files:  11%|█         | 30/284 [04:09<45:29, 10.75s/it]
+Fetching 284 files:  11%|█         | 31/284 [04:13<37:34,  8.91s/it]
+Fetching 284 files:  11%|█▏        | 32/284 [04:19<33:52,  8.06s/it]
+Fetching 284 files:  12%|█▏        | 33/284 [04:21<25:31,  6.10s/it]
+Fetching 284 files:  12%|█▏        | 34/284 [04:34<34:37,  8.31s/it]
+Fetching 284 files:  12%|█▏        | 35/284 [04:36<26:00,  6.27s/it]
+Fetching 284 files:  13%|█▎        | 36/284 [04:38<20:46,  5.03s/it]
+Fetching 284 files:  13%|█▎        | 37/284 [05:16<1:01:45, 15.00s/it]
+Fetching 284 files:  13%|█▎        | 38/284 [05:16<43:24, 10.59s/it]  
+Fetching 284 files:  14%|█▎        | 39/284 [05:24<39:19,  9.63s/it]
+Fetching 284 files:  14%|█▍        | 40/284 [05:26<29:30,  7.25s/it]
+Fetching 284 files:  14%|█▍        | 41/284 [05:26<20:50,  5.14s/it]
+Fetching 284 files:  15%|█▍        | 42/284 [05:29<18:50,  4.67s/it]
+Fetching 284 files:  15%|█▌        | 43/284 [05:30<13:25,  3.34s/it]
+Fetching 284 files:  15%|█▌        | 44/284 [05:48<30:55,  7.73s/it]
+=== 5. Latest vLLM & Benchmark Log Tails ===
+--- logs/vllm_ms4_14469137.log (last 20 lines) ---
+(EngineCore pid=430734) INFO 01-01 04:07:46 [utils.py:486]   attention |    24 | FLASH_ATTN                           | vision_encoder.transformer.layers.[0-23].attention.attn
+
+(EngineCore pid=430734) INFO 01-01 04:07:46 [utils.py:486]   linear    |   281 | unquantized [w=bfloat16]             | language_model.model.embed_tokens, language_model.model.layers.[0-35].self_attn.{fused_qkv_a_proj,q_b_proj,kv_b_proj,o_proj}, language_model.model.layers.[0-35].mlp.gate, language_model.lm_head, vision_encoder.transformer.layers.[0-23].attention.{qkv_proj,o_proj}, vision_encoder.transformer.layers.[0-23].feed_forward.{gate_up_proj,down_proj}, patch_merger.merging_layer, vision_language_adapter.{w_in,w_out}
+
+(EngineCore pid=430734) INFO 01-01 04:07:46 [utils.py:486]   linear    |    72 | FlashInferCutlassNvFp4LinearKernel   | language_model.model.layers.[0-35].mlp.shared_experts.{gate_up_proj,down_proj}
+
+(EngineCore pid=430734) INFO 01-01 04:07:46 [utils.py:486]   moe       |    36 | FlashInferExperts [w=nvfp4, a=nvfp4] | language_model.model.layers.[0-35].mlp.experts.routed_experts
+(EngineCore pid=430734) INFO 01-01 04:07:46 [model_runner.py:472] Model loading took 66.06 GiB memory and 569.933201 seconds
+(EngineCore pid=430734) INFO 01-01 04:07:47 [topk_topp_sampler.py:102] FlashInfer top-p/top-k sampling disabled via VLLM_USE_FLASHINFER_SAMPLER=0.
+(EngineCore pid=430734) INFO 01-01 04:07:47 [torch_utils.py:302] Reducing Torch threads from 8 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=430734) INFO 01-01 04:07:47 [utils.py:496] Using LBNHC KV cache layout.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Parse safetensors files:   0%|          | 0/13 [00:00<?, ?it/s]
+Parse safetensors files:   8%|▊         | 1/13 [00:00<00:04,  2.80it/s]
+Parse safetensors files:  38%|███▊      | 5/13 [00:00<00:00, 11.78it/s]
+Parse safetensors files:  92%|█████████▏| 12/13 [00:00<00:00, 19.51it/s]
+Parse safetensors files: 100%|██████████| 13/13 [00:00<00:00, 15.71it/s]
+(EngineCore pid=430734) INFO 01-01 04:07:48 [config.py:624] Inferred from consolidated*.safetensors files torch.float32 dtype.
+(EngineCore pid=430734) INFO 01-01 04:07:49 [encoder_runner.py:133] Encoder cache will be initialized with a budget of 8192 tokens, and profiled with 2 image items.
+--- logs/sc_ms4_119b_14469137.out (last 20 lines) ---
+name, memory.total [MiB], power.limit [W]
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 97887 MiB, 300.00 W
+=== Launching stock vLLM for mistralai/Mistral-Small-4-119B-2603-NVFP4 on 1x Blackwell (96GB) ===
+Waiting for vLLM /health on port 18274...
+--- logs/sc_ms4_119b_14467828.out (last 20 lines) ---
+name, memory.total [MiB], power.limit [W]
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 97887 MiB, 300.00 W
+=== Launching stock vLLM for mistralai/Mistral-Small-4-119B-2603-NVFP4 on 1x Blackwell (96GB) ===
+Waiting for vLLM /health on port 19656...
+[main 442baec] Results: Mistral-Small-4-119B (job 14467828, rc=1)
+ 3 files changed, 40 insertions(+)
+ create mode 100644 results/mistral_small4_119b/gpu_info_14467828.csv
+ create mode 100644 results/mistral_small4_119b/run_status_14467828.txt
+ create mode 100644 results/mistral_small4_119b/vllm_tail_14467828.log
+[git_sync_results] Pushed 'Results: Mistral-Small-4-119B (job 14467828, rc=1)' to origin/main.
+--- logs/vllm_ms4_14467828.log (last 20 lines) ---
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 745, in __init__
+    with launch_core_engines(
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1427, in launch_core_engines
+    wait_for_engine_startup(
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1478, in wait_for_engine_startup
+    events = poller.poll(STARTUP_POLL_PERIOD_MS)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/zmq/sugar/poll.py", line 106, in poll
+    return zmq_poll(self.sockets, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "zmq/backend/cython/_zmq.py", line 1680, in zmq.backend.cython._zmq.zmq_poll
+  File "zmq/backend/cython/_zmq.py", line 179, in zmq.backend.cython._zmq._check_rc
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 171, in _interrupt_init
+    raise KeyboardInterrupt("terminated")
+KeyboardInterrupt: terminated
+/home/users/san53/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+
+=== 6. Saved CSV/JSON Result Files ===
+4223808316      4 -rw-r--r--   1 san53    oitusers      119 Jan  1 03:51 results/mistral_small4_119b/gpu_info_14467828.csv
+4223808317      4 -rw-r--r--   1 san53    oitusers       87 Jan  1 03:51 results/mistral_small4_119b/run_status_14467828.txt
+4223915562      4 -rw-r--r--   1 san53    oitusers      119 Jan  1 03:57 results/mistral_small4_119b/gpu_info_14469137.csv
