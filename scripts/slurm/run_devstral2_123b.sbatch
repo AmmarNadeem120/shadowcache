@@ -58,7 +58,8 @@ vllm serve "$MODEL" \
   --tensor-parallel-size 2 \
   --enable-prefix-caching \
   --disable-custom-all-reduce \
-  --num-gpu-blocks-override "$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 16 --concurrency 4)" \
+  --block-size 64 \
+  --num-gpu-blocks-override "$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 64 --concurrency 4)" \
   --tokenizer-mode mistral \
   --config-format mistral \
   --load-format mistral \
