@@ -1,0 +1,55 @@
+=== ShadowCache Run Audit: 2027-01-01T09:08:32Z on dcc-login-02 ===
+
+=== 1. Active & Pending ShadowCache Jobs ===
+     JOBID      PARTITION               NAME    STATE       TIME  NODES            TRES_PER_NODE           START_TIME   NODELIST(REASON)
+  65448309  scavenger-gpu    sc_dcc_ms4_ada4  PENDING       0:00      1      gres/gpu:6000_ada:4  2027-01-01T11:35:18        (Resources)
+  65448310  scavenger-gpu   sc_dcc_dev2_ada4  PENDING       0:00      1 gres/gpu:6000_ada_genera  2027-01-01T10:57:03         (Priority)
+
+=== 2. Job Config Audit (scontrol show job for sc_* jobs) ===
+>>> Job 65448309
+JobId=65448309 JobName=sc_dcc_ms4_ada4
+   JobState=PENDING Reason=Resources Dependency=(null)
+   RunTime=00:00:00 TimeLimit=06:00:00 TimeMin=N/A
+   StartTime=2027-01-01T11:35:18 EndTime=2027-01-01T17:35:18 Deadline=N/A
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList= SchedNodeList=dcc-majoroslab-gpu-ferc-g-r32-29
+   ReqTRES=cpu=24,mem=192G,node=1,billing=24,gres/gpu=4,gres/gpu:6000_ada=4
+   AllocTRES=(null)
+   Command=/work/san53/shadowcache/scripts/slurm/run_dcc_ms4_119b_ada.sbatch
+>>> Job 65448310
+JobId=65448310 JobName=sc_dcc_dev2_ada4
+   JobState=PENDING Reason=Priority Dependency=(null)
+   RunTime=00:00:00 TimeLimit=06:00:00 TimeMin=N/A
+   StartTime=2027-01-01T10:57:03 EndTime=2027-01-01T16:57:03 Deadline=N/A
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList= SchedNodeList=dcc-allenlab-gpu-ferc-s-ab32-15
+   ReqTRES=cpu=24,mem=192G,node=1,billing=24,gres/gpu=4
+   AllocTRES=(null)
+   Command=/work/san53/shadowcache/scripts/slurm/run_dcc_devstral2_123b_ada.sbatch
+
+=== 3. HF Weight Cache Footprint (/work/san53/hf_cache) ===
+24G	/work/san53/hf_cache/hub/models--mistralai--Devstral-2-123B-Instruct-2512
+
+=== 4. Background Prefetch Status ===
+2603228 python3 -c from huggingface_hub import snapshot_download; [snapshot_download(m) for m in ["mistralai/Devstral-2-123B-Instruct-2512","mistralai/Mistral-Small-4-119B-2603"]]
+--- Tail of /work/san53/prefetch_dcc.log ---
+Fetching 68 files:  35%|███▌      | 24/68 [03:44<16:05, 21.94s/it]
+Fetching 68 files:  37%|███▋      | 25/68 [03:47<11:48, 16.48s/it]
+Fetching 68 files:  38%|███▊      | 26/68 [03:49<08:29, 12.14s/it]
+Fetching 68 files:  40%|███▉      | 27/68 [03:51<06:09,  9.01s/it]
+Fetching 68 files:  41%|████      | 28/68 [03:51<04:15,  6.38s/it]
+Fetching 68 files:  43%|████▎     | 29/68 [03:51<03:01,  4.64s/it]
+Fetching 68 files:  46%|████▌     | 31/68 [03:52<01:36,  2.60s/it]
+Fetching 68 files:  49%|████▊     | 33/68 [03:52<00:56,  1.61s/it]
+Fetching 68 files:  50%|█████     | 34/68 [04:37<06:24, 11.32s/it]
+Fetching 68 files:  51%|█████▏    | 35/68 [04:42<05:22,  9.77s/it]
+Fetching 68 files:  53%|█████▎    | 36/68 [04:45<04:12,  7.89s/it]
+Fetching 68 files:  54%|█████▍    | 37/68 [05:20<07:54, 15.29s/it]
+Fetching 68 files:  56%|█████▌    | 38/68 [05:37<07:54, 15.82s/it]
+Fetching 68 files:  57%|█████▋    | 39/68 [05:41<06:01, 12.45s/it]
+Fetching 68 files:  59%|█████▉    | 40/68 [05:51<05:21, 11.50s/it]
+=== 5. Latest vLLM & Benchmark Log Tails ===
+
+=== 6. Saved CSV/JSON Result Files ===
+7422189255674767104      1 -rw-r--r--   1 san53    dukeusers      119 Jan  1 03:58 results/mistral_small4_119b/gpu_info_14467828.csv
+5996867185883738450      1 -rw-r--r--   1 san53    dukeusers       87 Jan  1 03:58 results/mistral_small4_119b/run_status_14467828.txt
