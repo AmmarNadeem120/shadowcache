@@ -36,7 +36,7 @@ trap cleanup_and_push EXIT
 nvidia-smi --query-gpu=name,memory.total,power.limit --format=csv | tee "$OUT_DIR/gpu_info_${SLURM_JOB_ID:-local}.csv"
 module load cuda/cuda-13.0 2>/dev/null || module load cuda/13.0 2>/dev/null || module load cuda/cuda-12.9 2>/dev/null || true
 export NVCC_APPEND_FLAGS="-allow-unsupported-compiler"
-if [ -x /usr/bin/g++-14 ]; then export CUDAHOSTCXX=/usr/bin/g++-14; fi
+if [ -x /usr/bin/gcc-14 ] && [ -x /usr/bin/g++-14 ]; then export CC=/usr/bin/gcc-14 CXX=/usr/bin/g++-14 CUDAHOSTCXX=/usr/bin/g++-14; fi
 source "$HOME/.venvs/semcache/bin/activate"
 
 export HF_HOME="/usr/project/xtmp/$USER/hf_cache"
@@ -58,7 +58,6 @@ vllm serve "$MODEL" \
   --host 127.0.0.1 --port "$VLLM_PORT" \
   --tensor-parallel-size 2 \
   --enable-prefix-caching \
-  --kv-cache-dtype fp8 \
   --num-gpu-blocks-override "$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 16 --concurrency 4)" \
   --tokenizer-mode mistral \
   --config-format mistral \
