@@ -22,6 +22,8 @@ source "$HOME/.venvs/semcache/bin/activate"
 export HF_HOME="/usr/project/xtmp/$USER/hf_cache"
 export TOKENIZERS_PARALLELISM=false
 export VLLM_USE_FLASHINFER_SAMPLER=0
+export VLLM_NVFP4_GEMM_BACKEND=cutlass
+export VLLM_USE_FLASHINFER_MOE_FP4=0
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export PYTHONPATH="$PWD:${PYTHONPATH:-}"
 
