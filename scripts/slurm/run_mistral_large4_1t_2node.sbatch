@@ -49,7 +49,6 @@ export VLLM_USE_FLASHINFER_SAMPLER=0
 export FLASHINFER_WORKSPACE_BASE="/usr/project/xtmp/$USER/flashinfer_cache"
 mkdir -p "$FLASHINFER_WORKSPACE_BASE"
 export VLLM_ENGINE_READY_TIMEOUT_S=7200
-export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export PYTHONPATH="$PWD:${PYTHONPATH:-}"
 nvidia-smi --query-gpu=name,memory.total,power.limit --format=csv | tee "$OUT_DIR/gpu_info_${SLURM_JOB_ID:-local}.csv"
 
@@ -84,6 +83,7 @@ vllm serve "$MODEL" \
   --pipeline-parallel-size 2 \
   --enable-expert-parallel \
   --enable-prefix-caching \
+  --disable-custom-all-reduce \
   --num-gpu-blocks-override "$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 64 --concurrency 4)" \
   --load-format mistral \
   --config-format mistral \
