@@ -40,7 +40,7 @@ trap cleanup_and_push EXIT
 
 module load cuda/cuda-13.0 2>/dev/null || module load cuda/13.0 2>/dev/null || module load cuda/cuda-12.9 2>/dev/null || true
 export NVCC_APPEND_FLAGS="-allow-unsupported-compiler"
-if [ -x /usr/bin/g++-14 ]; then export CUDAHOSTCXX=/usr/bin/g++-14; fi
+if [ -x /usr/bin/gcc-14 ] && [ -x /usr/bin/g++-14 ]; then export CC=/usr/bin/gcc-14 CXX=/usr/bin/g++-14 CUDAHOSTCXX=/usr/bin/g++-14; fi
 source "$HOME/.venvs/semcache/bin/activate"
 
 export HF_HOME="/usr/project/xtmp/$USER/hf_cache"
@@ -48,7 +48,7 @@ export TOKENIZERS_PARALLELISM=false
 export VLLM_USE_FLASHINFER_SAMPLER=0
 export FLASHINFER_WORKSPACE_BASE="/usr/project/xtmp/$USER/flashinfer_cache"
 mkdir -p "$FLASHINFER_WORKSPACE_BASE"
-export VLLM_ENGINE_READY_TIMEOUT_S=6000
+export VLLM_ENGINE_READY_TIMEOUT_S=7200
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export PYTHONPATH="$PWD:${PYTHONPATH:-}"
 nvidia-smi --query-gpu=name,memory.total,power.limit --format=csv | tee "$OUT_DIR/gpu_info_${SLURM_JOB_ID:-local}.csv"
@@ -74,6 +74,7 @@ srun --nodes=1 --ntasks=1 -w "$WORKER_NODE" \
   ray start --address="${HEAD_IP}:${RAY_PORT}" --num-gpus=4 --object-store-memory=8000000000 --block \
   > "logs/ray_worker_ml4_${SLURM_JOB_ID:-local}.log" 2>&1 &
 sleep 10
+export RAY_ADDRESS="${HEAD_IP}:${RAY_PORT}"
 
 echo "=== Launching stock vLLM for $MODEL on 2x4 Blackwell (768GB, TP=4 PP=2, FP8 KV) ==="
 vllm serve "$MODEL" \
@@ -88,7 +89,6 @@ vllm serve "$MODEL" \
   --config-format mistral \
   --tokenizer-mode mistral \
   --dtype bfloat16 \
-  --kv-cache-dtype fp8 \
   --kernel-config '{"enable_flashinfer_autotune": false}' \
   --max-model-len 32768 \
   --max-num-batched-tokens 2048 \
