@@ -1,21 +1,21 @@
 === ShadowCache Parallel Submission ===
-2027-01-01T05:32:17Z
+2027-01-01T06:19:30Z
 compsci-login-01
 
 Submitting scripts/slurm/run_mistral_small4_119b.sbatch ...
-Submitted batch job 14467473
+Submitted batch job 14467828
 Submitting scripts/slurm/run_devstral2_123b.sbatch ...
-Submitted batch job 14467474
+Submitted batch job 14467829
 Submitting scripts/slurm/run_mistral_large3_675b_2node.sbatch ...
-Submitted batch job 14467475
+Submitted batch job 14467830
 Submitting scripts/slurm/run_mistral_large4_1t_2node.sbatch ...
-Submitted batch job 14467476
+Submitted batch job 14467831
 
 === squeue -u san53 ===
      JOBID      PARTITION               NAME    STATE       TIME  NODES   NODELIST(REASON)
-  14467476    compsci-gpu      sc_ml4_1t_8bw  PENDING       0:00      2         (Priority)
-  14467475    compsci-gpu        sc_ml3_675b  PENDING       0:00      2         (Priority)
-  14467474    compsci-gpu  sc_devstral2_123b  PENDING       0:00      1         (Priority)
-  14467473    compsci-gpu        sc_ms4_119b  PENDING       0:00      1         (Priority)
-  14467108    compsci-gpu        rdg-ml-real  RUNNING    1:16:22      1 compsci-cluster-fitz-48
-  14467107    compsci-gpu       rdg-ml-match  RUNNING    1:41:43      1 compsci-cluster-fitz-47
+  14467831    compsci-gpu      sc_ml4_1t_8bw  PENDING       0:00      2         (Priority)
+  14467830    compsci-gpu        sc_ml3_675b  PENDING       0:00      2         (Priority)
+  14467829    compsci-gpu  sc_devstral2_123b  PENDING       0:00      1         (Priority)
+  14467828    compsci-gpu        sc_ms4_119b  PENDING       0:00      1         (Priority)
+  14467108    compsci-gpu        rdg-ml-real  RUNNING    2:03:35      1 compsci-cluster-fitz-48
+  14467107    compsci-gpu       rdg-ml-match  RUNNING    2:28:56      1 compsci-cluster-fitz-47
