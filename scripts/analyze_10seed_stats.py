@@ -99,8 +99,8 @@ def analyze_csv(csv_path: Path, baseline: str = "lfu", target: str = "shadowcach
     u_t = sum(rows_by_policy[target][s]["uncached"] for s in common_seeds) / n
     f_t = sum(rows_by_policy[target][s]["f1"] for s in common_seeds) / n
     print(
-        f"  {model_name} (n={n}) & {100*(w_t-w_b)/w_b:+.1f}\% & {100*(p_t-p_b)/p_b:+.1f}\% "
-        f"& {100*(u_t-u_b)/u_b:+.1f}\% & {100*(e_t-e_b)/e_b:+.1f}\% & {f_t:.3f} \\\\"
+        rf"  {model_name} (n={n}) & {100*(w_t-w_b)/w_b:+.1f}\% & {100*(p_t-p_b)/p_b:+.1f}\% "
+        rf"& {100*(u_t-u_b)/u_b:+.1f}\% & {100*(e_t-e_b)/e_b:+.1f}\% & {f_t:.3f} \\"
     )
 
 
