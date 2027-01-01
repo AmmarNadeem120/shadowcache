@@ -1,0 +1,23 @@
+=== ShadowCache 10-Seed Suite Submission (CSL / compsci-login-01) ===
+Timestamp: 2027-01-01T14:05:00Z
+Seeds:     42 43 44 45 46 47 48 49 50 51
+
+Submitting 10-seed Mistral-Small-4-119B-NVFP4 (1x Blackwell, MLA block_size=64, C_p=4)...
+Submitted batch job 14470389
+Submitting 10-seed Devstral-2-123B-FP8 (2x Blackwell, TP=2, FP8 KV, C_p=4)...
+Submitted batch job 14470390
+(Skipped 8-GPU 675B/1T to keep existing queued jobs intact; pass --include-8gpu to submit 10-seed 8-GPU runs too.)
+
+=== Queue & Estimated Start Times ===
+     JOBID             NAME    STATE           START_TIME            TRES_PER_NODE NODELIST(REASON)
+  14467830      sc_ml3_675b  PENDING  2027-01-02T15:29:14  gres/gpu:rtx_pro_6000:4 (QOSMaxGRESPerUser)
+  14467831    sc_ml4_1t_8bw  PENDING  2027-01-02T15:29:14  gres/gpu:rtx_pro_6000:4 (QOSMaxGRESPerUser)
+  14470389      sc_ms4_119b  PENDING                  N/A  gres/gpu:rtx_pro_6000:1 (Priority)
+  14470390 sc_devstral2_123  PENDING                  N/A  gres/gpu:rtx_pro_6000:2 (Priority)
+
+=== Blackwell Node Availability ===
+ compsci-cluster-fitz-45  allocated    gpu:rtx_pro_6000:4(S:0) 31025
+ compsci-cluster-fitz-46  allocated    gpu:rtx_pro_6000:4(S:0) 230733
+ compsci-cluster-fitz-47     mixed-    gpu:rtx_pro_6000:4(S:0) 37904
+ compsci-cluster-fitz-48     mixed-    gpu:rtx_pro_6000:4(S:0) 23259
+ compsci-cluster-fitz-49      mixed    gpu:rtx_pro_6000:4(S:0) 735650
