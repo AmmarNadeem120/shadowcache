@@ -16,6 +16,7 @@ import httpx
 
 from .config import ShadowCacheConfig
 from .controller import ShadowCacheController
+from .corpus import CorpusDocument, load_enterprise_corpus
 from .embedder import Embedder
 from .extract import extract_request_context
 
@@ -150,6 +151,11 @@ def create_app(
 ) -> FastAPI:
     """Create the OpenAI-compatible ShadowCache FastAPI reverse-proxy application."""
     controller = ShadowCacheController(config, embedder=embedder)
+    corpus_docs: list[CorpusDocument] = load_enterprise_corpus(
+        corpus_source=config.corpus_source,
+        corpus_dir=config.corpus_dir,
+        max_docs=config.corpus_max_docs,
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -457,6 +463,42 @@ def create_app(
     @app.get("/ui")
     async def serve_ui() -> HTMLResponse:
         return HTMLResponse(_ui_file.read_text(encoding="utf-8"))
+
+    @app.get("/shadowcache/corpus")
+    async def get_corpus() -> JSONResponse:
+        return JSONResponse({"count": len(corpus_docs), "documents": [d.to_dict() for d in corpus_docs]})
+
+    @app.post("/shadowcache/corpus/upload")
+    async def upload_corpus_doc(request: FastAPIRequest) -> JSONResponse:
+        body = await request.json()
+        raw_id = str(body.get("id") or body.get("title") or "custom_doc").strip()
+        doc_id = "".join(ch if (ch.isalnum() or ch in "_-") else "_" for ch in raw_id)[:48] or "custom_doc"
+        title = str(body.get("title") or doc_id).strip()[:64]
+        dept = str(body.get("department") or "Uploaded").strip()[:32]
+        content = str(body.get("body") or "").strip()
+        if not content:
+            return JSONResponse({"error": "Document body cannot be empty."}, status_code=400)
+        doc = CorpusDocument(
+            doc_id=doc_id,
+            title=title,
+            department=dept,
+            body=content,
+            sample_questions=[
+                f"Summarize the key findings and constraints in {title}.",
+                f"What operational thresholds or rules are specified in {title}?",
+            ],
+        )
+        # Replace if same doc_id exists, and invalidate stale cached answers for that doc
+        replaced = False
+        for i, existing in enumerate(corpus_docs):
+            if existing.doc_id == doc_id:
+                corpus_docs[i] = doc
+                replaced = True
+                break
+        if not replaced:
+            corpus_docs.insert(0, doc)
+        invalidated = controller.invalidate(doc_id=doc_id)
+        return JSONResponse({"document": doc.to_dict(), "replaced": replaced, "invalidated": invalidated})
 
     @app.get("/shadowcache/slots")
     async def shadowcache_slots() -> JSONResponse:

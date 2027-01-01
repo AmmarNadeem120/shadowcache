@@ -12,3 +12,4 @@ logs/
 results/raw/
 .DS_Store
 Thumbs.db
+target/

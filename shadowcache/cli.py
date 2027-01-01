@@ -40,6 +40,9 @@ def _build_parser() -> argparse.ArgumentParser:
     srv.add_argument("--vector-backend", default="auto", choices=("auto", "faiss", "numpy"))
     srv.add_argument("--ttl-sec", type=float, default=0.0, help="Optional entry TTL in seconds (0 = disabled)")
     srv.add_argument("--min-prefix-chars", type=int, default=256, help="Minimum shared prefix length to auto-scope")
+    srv.add_argument("--corpus-source", default="enterprise", choices=("enterprise", "narrativeqa"))
+    srv.add_argument("--corpus-dir", default=None, help="Load real .md/.txt/.py files from a directory into /ui")
+    srv.add_argument("--corpus-docs", type=int, default=16)
     srv.add_argument("--log-level", default="info")
 
     demo = sub.add_parser("demo", help="Launch interactive ShadowCache + live Web UI (real upstream or local mock vLLM)")
@@ -83,6 +86,9 @@ def main(argv: list[str] | None = None) -> int:
             vector_backend=args.vector_backend,
             entry_ttl_sec=args.ttl_sec,
             min_prefix_chars=args.min_prefix_chars,
+            corpus_source=args.corpus_source,
+            corpus_dir=args.corpus_dir,
+            corpus_max_docs=args.corpus_docs,
         )
         app = create_app(cfg)
         uvicorn.run(app, host=args.host, port=args.port, log_level=args.log_level)
