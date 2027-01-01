@@ -1,0 +1,56 @@
+=== Cluster Status Snapshot: 2027-01-01T08:56:53Z on compsci-login-01 ===
+
+=== 1. Active Queue (squeue -u san53) ===
+     JOBID      PARTITION               NAME    STATE       TIME  NODES          TRES_PER_NODE       NODELIST(REASON)
+  14467831    compsci-gpu      sc_ml4_1t_8bw  PENDING       0:00      2 gres/gpu:rtx_pro_6000:             (Priority)
+  14467830    compsci-gpu        sc_ml3_675b  PENDING       0:00      2 gres/gpu:rtx_pro_6000:             (Priority)
+  14467829    compsci-gpu  sc_devstral2_123b  PENDING       0:00      1 gres/gpu:rtx_pro_6000:             (Priority)
+  14467108    compsci-gpu        rdg-ml-real  RUNNING    4:40:58      1 gres/gpu:rtx_pro_6000: compsci-cluster-fitz-48
+  14467107    compsci-gpu       rdg-ml-match  RUNNING    5:06:19      1 gres/gpu:rtx_pro_6000: compsci-cluster-fitz-47
+
+=== 2. Estimated Start Times (squeue -u san53 --start) ===
+     JOBID               NAME    STATE           START_TIME  NODES       NODELIST(REASON)
+  14467829  sc_devstral2_123b  PENDING  2027-01-01T06:29:08      1             (Priority)
+  14467830        sc_ml3_675b  PENDING  2027-01-02T15:29:14      2             (Priority)
+  14467831      sc_ml4_1t_8bw  PENDING  2027-01-03T01:05:34      2             (Priority)
+
+=== 3. Recent Job History (sacct today) ===
+    14467107         rdg-ml-match     compsci-gpu        RUNNING     05:06:19      0:0 
+    14467108          rdg-ml-real     compsci-gpu        RUNNING     04:40:58      0:0 
+    14467473          sc_ms4_119b     compsci-gpu CANCELLED by +     00:00:00      0:0 
+    14467474    sc_devstral2_123b     compsci-gpu CANCELLED by +     00:00:00      0:0 
+    14467475          sc_ml3_675b     compsci-gpu CANCELLED by +     00:00:00      0:0 
+    14467476        sc_ml4_1t_8bw     compsci-gpu CANCELLED by +     00:00:00      0:0 
+    14467828          sc_ms4_119b     compsci-gpu         FAILED     00:15:27      1:0 
+    14467829    sc_devstral2_123b     compsci-gpu        PENDING     00:00:00      0:0 
+    14467830          sc_ml3_675b     compsci-gpu        PENDING     00:00:00      0:0 
+    14467831        sc_ml4_1t_8bw     compsci-gpu        PENDING     00:00:00      0:0 
+
+=== 4. Tail of Most Recent Active Logs ===
+--- logs/sc_ms4_119b_14467828.out (last 15 lines) ---
+name, memory.total [MiB], power.limit [W]
+NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, 97887 MiB, 300.00 W
+=== Launching stock vLLM for mistralai/Mistral-Small-4-119B-2603-NVFP4 on 1x Blackwell (96GB) ===
+Waiting for vLLM /health on port 19656...
+[main 442baec] Results: Mistral-Small-4-119B (job 14467828, rc=1)
+ 3 files changed, 40 insertions(+)
+ create mode 100644 results/mistral_small4_119b/gpu_info_14467828.csv
+ create mode 100644 results/mistral_small4_119b/run_status_14467828.txt
+ create mode 100644 results/mistral_small4_119b/vllm_tail_14467828.log
+[git_sync_results] Pushed 'Results: Mistral-Small-4-119B (job 14467828, rc=1)' to origin/main.
+--- logs/vllm_ms4_14467828.log (last 15 lines) ---
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1427, in launch_core_engines
+    wait_for_engine_startup(
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1478, in wait_for_engine_startup
+    events = poller.poll(STARTUP_POLL_PERIOD_MS)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/zmq/sugar/poll.py", line 106, in poll
+    return zmq_poll(self.sockets, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "zmq/backend/cython/_zmq.py", line 1680, in zmq.backend.cython._zmq.zmq_poll
+  File "zmq/backend/cython/_zmq.py", line 179, in zmq.backend.cython._zmq._check_rc
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 171, in _interrupt_init
+    raise KeyboardInterrupt("terminated")
+KeyboardInterrupt: terminated
+/home/users/san53/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
