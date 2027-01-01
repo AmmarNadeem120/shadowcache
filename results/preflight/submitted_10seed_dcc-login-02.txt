@@ -1,0 +1,14 @@
+=== ShadowCache 10-Seed Suite Submission (DCC / dcc-login-02) ===
+Timestamp: 2027-01-01T14:05:50Z
+Seeds:     42 43 44 45 46 47 48 49 50 51
+
+Submitting 10-seed Mistral-Small-4-119B-FP8 (4x RTX 6000 Ada, TP=4, MLA block_size=64)...
+Submitted batch job 65460822
+Submitting 10-seed Devstral-2-123B-FP8 (4x RTX 6000 Ada, TP=4, FP8 KV)...
+Submitted batch job 65460823
+
+=== Queue & Estimated Start Times ===
+     JOBID             NAME    STATE           START_TIME            TRES_PER_NODE NODELIST(REASON)
+  65458858 sc_dcc_dev2_ada4  PENDING  2027-01-01T17:07:51      gres/gpu:6000_ada:4 (Resources)
+  65460822  sc_dcc_ms4_ada4  PENDING                  N/A      gres/gpu:6000_ada:4 (Priority)
+  65460823 sc_dcc_dev2_ada4  PENDING                  N/A      gres/gpu:6000_ada:4 (Priority)
