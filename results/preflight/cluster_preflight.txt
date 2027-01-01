@@ -1,0 +1,100 @@
+=== Timestamp & Host ===
+2027-01-01T05:27:05Z
+compsci-login-01
+
+=== 1. Duke compsci-gpu Node & GRES Inventory ===
+Fri Jan 01 00:27:05 2027
+NODELIST                 NODES    PARTITION       STATE CPUS    S:C:T MEMORY TMP_DISK WEIGHT AVAIL_FE REASON              
+compsci-cluster-fitz-01      1 compsci-gpu*      mixed- 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-02      1 compsci-gpu*       mixed 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-03      1 compsci-gpu*      mixed- 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-04      1 compsci-gpu*       mixed 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-05      1 compsci-gpu*      mixed- 48     2:12:2 768414        0    101    a6000 none                
+compsci-cluster-fitz-06      1 compsci-gpu*      mixed- 48     2:12:2 768414        0    101    a6000 none                
+compsci-cluster-fitz-07      1 compsci-gpu*      mixed- 48     2:12:2 768414        0    101    a6000 none                
+compsci-cluster-fitz-08      1 compsci-gpu*      mixed- 48     2:12:2 768414        0    101    a6000 none                
+compsci-cluster-fitz-09      1 compsci-gpu*      mixed- 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-10      1 compsci-gpu*       mixed 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-11      1 compsci-gpu*      mixed- 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-12      1 compsci-gpu*      mixed- 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-13      1 compsci-gpu*      mixed- 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-14      1 compsci-gpu*      mixed- 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-15      1 compsci-gpu*      mixed- 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-16      1 compsci-gpu*       mixed 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-17      1 compsci-gpu*       mixed 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-18      1 compsci-gpu*      mixed- 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-19      1 compsci-gpu*      mixed- 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-20      1 compsci-gpu*      mixed- 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-21      1 compsci-gpu*      mixed- 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-22      1 compsci-gpu*       mixed 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-23      1 compsci-gpu*      mixed- 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-24      1 compsci-gpu*       mixed 48     2:12:2 768414        0     49    a5000 none                
+compsci-cluster-fitz-25      1 compsci-gpu*       mixed 64     2:16:2 101100        0     50    a5000 none                
+compsci-cluster-fitz-26      1 compsci-gpu*      mixed- 64     2:16:2 101100        0     50    a5000 none                
+compsci-cluster-fitz-27      1 compsci-gpu*       mixed 64     2:16:2 101100        0     50    a5000 none                
+compsci-cluster-fitz-28      1 compsci-gpu*       mixed 64     2:16:2 101100        0     50    a5000 none                
+compsci-cluster-fitz-29      1 compsci-gpu*      mixed- 64     2:16:2 101100        0     50    a5000 none                
+compsci-cluster-fitz-30      1 compsci-gpu*      mixed- 64     2:16:2 101100        0     50    a5000 none                
+compsci-cluster-fitz-31      1 compsci-gpu*      mixed- 64     2:16:2 101100        0     50    a5000 none                
+compsci-cluster-fitz-32      1 compsci-gpu*      mixed- 64     2:16:2 101100        0     50    a5000 none                
+compsci-cluster-fitz-33      1 compsci-gpu*      mixed- 64     2:16:2 101100        0     50    a5000 none                
+compsci-cluster-fitz-34      1 compsci-gpu*      mixed- 64     2:16:2 101100        0     50    a5000 none                
+compsci-cluster-fitz-45      1 compsci-gpu*   allocated 128    1:64:2 115000        0    102   (null) none                
+compsci-cluster-fitz-46      1 compsci-gpu*   allocated 128    1:64:2 115000        0    102   (null) none                
+compsci-cluster-fitz-47      1 compsci-gpu*      mixed- 128    1:64:2 115000        0    102   (null) none                
+compsci-cluster-fitz-48      1 compsci-gpu*      mixed- 128    1:64:2 115000        0    102   (null) none                
+compsci-cluster-fitz-49      1 compsci-gpu*      mixed- 128    1:64:2 115000        0    102   (null) none                
+gpu-compute4                 1 compsci-gpu*      mixed- 40     2:10:2 252000        0      6     p100 none                
+gpu-compute5                 1 compsci-gpu*      mixed- 40     2:10:2 252000        0     10 v100,p10 none                
+gpu-compute6                 1 compsci-gpu*       mixed 40     2:10:2 252000        0    100     v100 none                
+linux41                      1 compsci-gpu*      mixed- 40     2:10:2 508000        0     90 p100,a50 none                
+linux42                      1 compsci-gpu*      mixed- 40     2:10:2 508000        0     90 p100,a50 none                
+linux43                      1 compsci-gpu*      mixed- 40     2:10:2 508000        0     90 p100,a50 none                
+linux44                      1 compsci-gpu*      mixed- 40     2:10:2 508000        0     90     p100 none                
+linux45                      1 compsci-gpu*       mixed 40     2:10:2 508000        0      4 p100,a50 none                
+linux46                      1 compsci-gpu*    drained* 40     2:10:2 508000        0      4     p100 updating : Not respo
+linux47                      1 compsci-gpu*      mixed- 40     2:10:2 508000        0      4 p100,rtx none                
+linux48                      1 compsci-gpu*      mixed- 40     2:10:2 508000        0      4     p100 none                
+linux49                      1 compsci-gpu*      mixed- 40     2:10:2 508000        0      4     p100 none                
+linux50                      1 compsci-gpu*      mixed- 40     2:10:2 508000        0      4 p100,rtx none                
+linux51                      1 compsci-gpu*       mixed 24     2:12:1 768000        0      4 rtx_2080 none                
+linux52                      1 compsci-gpu*    drained* 24     2:12:1 768000        0      4 rtx_2080 updating to ubuntu 2
+linux53                      1 compsci-gpu*   allocated 24     2:12:1 768000        0      4 rtx_2080 none                
+linux54                      1 compsci-gpu*   allocated 24     2:12:1 768000        0      4 rtx_2080 none                
+linux55                      1 compsci-gpu*   allocated 24     2:12:1 768000        0      4 rtx_2080 none                
+linux56                      1 compsci-gpu*    drained* 24     2:12:1 768000        0      4 rtx_2080 updating to ubuntu 2
+linux57                      1 compsci-gpu*       mixed 24     2:12:1 768000        0      4 rtx_2080 none                
+linux58                      1 compsci-gpu*       mixed 24     2:12:1 768000        0      4 rtx_2080 none                
+linux59                      1 compsci-gpu*     drained 24     2:12:1 768000        0      4 rtx_2080 offline for maintena
+linux60                      1 compsci-gpu*       mixed 24     2:12:1 640000        0      4 rtx_2080 none                
+
+=== 2. Partition & User Limits ===
+PartitionName=compsci-gpu
+   AllowGroups=ALL AllowAccounts=ALL AllowQos=ALL
+   AllocNodes=ALL Default=YES QoS=N/A
+   DefaultTime=4-00:00:00 DisableRootJobs=NO Exclusive=NO GraceTime=0 Hidden=NO
+   MaxNodes=UNLIMITED MaxTime=90-00:00:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED
+   Nodes=compsci-cluster-fitz-[01-34,45-49],gpu-compute[4-6],linux[41-60]
+   PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO
+   OverTimeLimit=NONE PreemptMode=OFF
+   State=UP TotalCPUs=3192 TotalNodes=62 SelectTypeParameters=NONE
+   JobDefaults=(null)
+   DefMemPerNode=4500 MaxMemPerNode=UNLIMITED
+   TRES=cpu=3192,mem=47689936M,node=62,billing=3192,gres/gpu=219,gres/gpu:a5000=124,gres/gpu:a6000=16,gres/gpu:p100=25,gres/gpu:rtx_2080=24,gres/gpu:rtx_5000=5,gres/gpu:rtx_pro_6000=20,gres/gpu:v100=5
+
+     san53                              500 
+
+=== 3. Scratch Disk Headroom ===
+Filesystem                     Size  Used Avail Use% Mounted on
+xtmp:/xtmp_data                401T  246T  155T  62% /usr/project/xtmp
+compsci-netapp-01:/home/users   28T   25T  2.4T  92% /home/users
+
+=== 4. Python / vLLM / HuggingFace Model Preflight ===
+=== ShadowCache Mistral Big-Model Preflight ===
+vllm=0.36.0 | mistral_common=1.13.1 | numba=0.65.0 | faiss=missing | HF_TOKEN_set=False
+Scratch path /usr/project/xtmp/san53/hf_cache: 157847.7 GiB free
+
+- mistralai/Mistral-Small-4-119B-2603-NVFP4            | UNGATED        | weights~ 66.0G | 1x BW | disk=OK       | 1x Blackwell 96GB (NVFP4 MoE, Apache 2.0)
+- mistralai/Devstral-2-123B-Instruct-2512              | UNGATED        | weights~144.0G | 2x BW | disk=OK       | 2x Blackwell 192GB single-node TP=2 (FP8 dense)
+- mistralai/Mistral-Large-3-675B-Instruct-2512-NVFP4   | UNGATED        | weights~405.0G | 8x BW | disk=OK       | 2x4 Blackwell 768GB TP=4 PP=2 (NVFP4 MoE, Apache 2.0)
+- mistralai/Mistral-Large-4-1T-A52B-NVFP4              | UNGATED        | weights~610.0G | 8x BW | disk=OK       | 2x4 Blackwell 768GB TP=4 PP=2 (NVFP4 1T MoE, tight VRAM)
