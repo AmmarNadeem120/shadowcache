@@ -107,6 +107,11 @@ for mod_name, required in checks:
         if mod_name == "flashinfer_jit_cache" and not hasattr(m, "__version__"):
             raise AttributeError("module 'flashinfer_jit_cache' has no attribute '__version__'")
         print(f"[PASS] import {mod_name} ({ver})")
+    except Exception as exc:
+        tag = "FAIL" if required else "WARN"
+        print(f"[{tag}] import {mod_name}: {exc}")
+        if required:
+            rc = 1
 try:
     import importlib.metadata as md, flashinfer
     fi_v = flashinfer.__version__
@@ -118,11 +123,6 @@ try:
         print(f"[PASS] FlashInfer kernels aligned ({fi_v})")
 except Exception as exc:
     print(f"[WARN] FlashInfer kernel alignment check: {exc}")
-    except Exception as exc:
-        tag = "FAIL" if required else "WARN"
-        print(f"[{tag}] import {mod_name}: {exc}")
-        if required:
-            rc = 1
 sys.exit(rc)
 PY
   if [ $? -ne 0 ]; then
