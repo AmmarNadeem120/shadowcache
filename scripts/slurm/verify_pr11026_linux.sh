@@ -99,6 +99,7 @@ set +e
   export GOMODCACHE="${XTMP_ROOT}/gomodcache"
   export GOTMPDIR="${XTMP_ROOT}/gotmp"
   export CGO_ENABLED=1
+  export GOMAXPROCS=4
 
   ensure_go_1_24
   go env GOVERSION GOOS GOARCH CGO_ENABLED GOPATH GOCACHE GOMODCACHE
@@ -149,15 +150,15 @@ set +e
   }
 
   run_step "3. go vet (cache, extproc, config, configschema)" \
-    go vet ./pkg/cache ./pkg/extproc ./pkg/config ./pkg/configschema
+    go vet -p 2 ./pkg/cache ./pkg/extproc ./pkg/config ./pkg/configschema
 
   run_step "4. go test -race (ShadowCache unit tests in ./pkg/cache)" \
-    go test -race -v -run 'TestShadowCache|TestInMemoryCacheShadowCache|TestExtractPrefixKey|TestEvictionPolicySelection' ./pkg/cache
+    go test -p 2 -race -v -run 'TestShadowCache|TestInMemoryCacheShadowCache|TestExtractPrefixKey|TestEvictionPolicySelection' ./pkg/cache
 
   run_step "5. go test (./pkg/config ./pkg/configschema)" \
-    go test ./pkg/config ./pkg/configschema
+    go test -p 2 ./pkg/config ./pkg/configschema
 
-  run_step "6. go test -c ./pkg/extproc (compile check)" \
+  run_step "6. go test -p 2 -c ./pkg/extproc (compile check)" \
     go test -c ./pkg/extproc
   rm -f "${GO_MOD_DIR}/extproc.test"
 
