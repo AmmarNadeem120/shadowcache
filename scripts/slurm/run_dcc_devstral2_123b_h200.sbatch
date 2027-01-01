@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=sc_dcc_dev2_123b
 #SBATCH --account=coursesf26ece685
-#SBATCH --partition=scavenger-h200
+#SBATCH --partition=scavenger
 #SBATCH --nodes=1
 #SBATCH --gres=gpu:h200:2
 #SBATCH --cpus-per-task=24
@@ -36,7 +36,7 @@ cleanup_and_push() {
 trap cleanup_and_push EXIT
 
 nvidia-smi --query-gpu=name,memory.total,power.limit --format=csv | tee "$OUT_DIR/gpu_info_${SLURM_JOB_ID:-local}.csv"
-module load cuda/12.8 2>/dev/null || true
+module load cuda/13.3 2>/dev/null || module load cuda/12.8 2>/dev/null || true
 source "$WORK_ROOT/.venvs/shadowcache/bin/activate"
 
 export HF_HOME="$WORK_ROOT/hf_cache"

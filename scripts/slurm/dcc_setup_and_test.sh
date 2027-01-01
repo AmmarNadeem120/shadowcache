@@ -1,14 +1,9 @@
 #!/usr/bin/env bash
-# One-command DCC bootstrap + H200 benchmark submission (1x H200 test by default, or --all for 119B + 123B + 675B FP8).
+# Probe which DCC GPU partitions allow account coursesf26ece685, then submit H200 jobs if allowed.
 set -euo pipefail
 
 mkdir -p logs results/preflight
-
-if [ ! -f "/work/$USER/.venvs/shadowcache/bin/activate" ]; then
-  bash scripts/slurm/setup_dcc_env.sh
-else
-  echo "[dcc_setup_and_test] Reusing existing venv at /work/$USER/.venvs/shadowcache"
-fi
+SNAP="results/preflight/dcc_test_submit.txt"
 
 TARGET_SCRIPTS=("scripts/slurm/test_dcc_h200.sbatch")
 if [[ "${1:-}" == "--all" ]]; then
@@ -19,12 +14,19 @@ if [[ "${1:-}" == "--all" ]]; then
   )
 fi
 
-SNAP="results/preflight/dcc_test_submit.txt"
 {
-  echo "=== DCC H200 Submission: $(date -u +%Y-%m-%dT%H:%M:%SZ) ==="
+  echo "=== DCC Partition Probe & Submission: $(date -u +%Y-%m-%dT%H:%M:%SZ) ==="
+  echo "--- Partition AllowAccounts / AllowGroups ---"
+  for P in scavenger scavenger-h200 h200-shared scavenger-gpu gpu-common; do
+    echo ">>> $P"
+    scontrol show partition "$P" 2>&1 | grep -E "PartitionName|Allow|Deny|State|MaxTime|TRES" || true
+  done
+
+  echo ""
+  echo "--- Testing H200 submission on partition=scavenger ---"
   CHOSEN_PART=""
-  for PART in scavenger-h200 h200-shared; do
-    echo "Testing partition=$PART with ${TARGET_SCRIPTS[0]} ..."
+  for PART in scavenger scavenger-h200 h200-shared; do
+    echo "Trying sbatch --partition=$PART ${TARGET_SCRIPTS[0]} ..."
     if OUT=$(sbatch --partition="$PART" "${TARGET_SCRIPTS[0]}" 2>&1); then
       echo "SUCCESS ($PART): $OUT"
       CHOSEN_PART="$PART"
@@ -40,8 +42,11 @@ SNAP="results/preflight/dcc_test_submit.txt"
       sbatch --partition="$CHOSEN_PART" "$s" || true
     done
   elif [ -z "$CHOSEN_PART" ]; then
-    echo "No H200 partition accepted account coursesf26ece685; dumping partition configs:"
-    scontrol show partition scavenger-h200 h200-shared scavenger-gpu gpu-common 2>&1 || true
+    echo ""
+    echo "--- Testing dry-run (--test-only) on scavenger-gpu & gpu-common ---"
+    sbatch --test-only --account=coursesf26ece685 --partition=scavenger-gpu --gres=gpu:6000_ada:1 --mem=32G --time=00:10:00 --wrap="nvidia-smi" 2>&1 || true
+    sbatch --test-only --account=coursesf26ece685 --partition=scavenger-gpu --gres=gpu:a6000:1 --mem=32G --time=00:10:00 --wrap="nvidia-smi" 2>&1 || true
+    sbatch --test-only --account=coursesf26ece685 --partition=gpu-common --gres=gpu:5000_ada:1 --mem=32G --time=00:10:00 --wrap="nvidia-smi" 2>&1 || true
   fi
 
   echo ""
@@ -49,4 +54,4 @@ SNAP="results/preflight/dcc_test_submit.txt"
   squeue -u "$USER" -o "%.10i %.16P %.20j %.8T %.10M %.6D %.20R" || true
 } 2>&1 | tee "$SNAP"
 
-bash scripts/slurm/git_sync_results.sh "DCC H200 submission snapshot" "$SNAP"
+bash scripts/slurm/git_sync_results.sh "DCC partition probe & submission snapshot" "$SNAP"
