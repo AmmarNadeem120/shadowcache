@@ -70,7 +70,7 @@ VLLM_PID=$!
 
 echo "Waiting for 675B FP8 vLLM /health on port $VLLM_PORT..."
 READY=0
-for i in $(seq 1 360); do
+for i in $(seq 1 900); do
   if curl -sf "http://127.0.0.1:${VLLM_PORT}/health" >/dev/null 2>&1; then
     echo "vLLM 675B FP8 ready after ${i} checks."
     READY=1
