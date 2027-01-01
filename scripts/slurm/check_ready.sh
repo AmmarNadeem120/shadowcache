@@ -66,16 +66,20 @@ fail() { echo "[FAIL] $*"; FAILS=$((FAILS + 1)); }
   export PYTHONPATH="$PWD:${PYTHONPATH:-}"
   export TOKENIZERS_PARALLELISM=false
 
-  # Check flashinfer + flashinfer_jit_cache + flashinfer_cubin version alignment
-  if ! python3 -c "import importlib.metadata as md, flashinfer, flashinfer_jit_cache; v=flashinfer.__version__; jc=flashinfer_jit_cache.__version__; cb=md.version('flashinfer-cubin'); assert jc==v and cb==v, f'mismatch fi={v} jc={jc} cubin={cb}'" 2>/dev/null; then
-    if [ "$DO_FIX" -eq 1 ]; then
-      echo "[INFO] --fix enabled: aligning flashinfer-jit-cache & flashinfer-cubin with flashinfer-python..."
-      FI_VER="$(python3 -c 'import flashinfer; print(flashinfer.__version__)' 2>/dev/null || echo '')"
-      if [ -n "$FI_VER" ]; then
-        pip install --quiet "flashinfer-jit-cache==$FI_VER" "flashinfer-cubin==$FI_VER" --extra-index-url https://flashinfer.ai/whl/cu130 || vllm download-kernels || true
-      else
-        pip install --quiet flashinfer-jit-cache flashinfer-cubin --extra-index-url https://flashinfer.ai/whl/cu130 || vllm download-kernels || true
-      fi
+  # Auto-heal missing ray (needed for 2-node 675B/1T) and missing/mismatched flashinfer packages
+  if [ "$DO_FIX" -eq 1 ]; then
+    if ! python3 -c "import ray" 2>/dev/null; then
+      echo "[INFO] --fix enabled: installing ray for multi-node vLLM..."
+      pip install --quiet "ray[default]" || pip install --quiet ray || true
+    fi
+    if ! python3 -c "import flashinfer, flashinfer_jit_cache; _ = flashinfer_jit_cache.__version__" 2>/dev/null; then
+      echo "[INFO] --fix enabled: installing flashinfer-jit-cache..."
+      pip install --quiet flashinfer-jit-cache --extra-index-url https://flashinfer.ai/whl/cu130 || true
+    fi
+    # If flashinfer-cubin is older than flashinfer-python, remove the mismatched wheel so flashinfer uses jit-cache + on-demand cubins cleanly
+    if python3 -c "import importlib.metadata as md, flashinfer; raise SystemExit(0 if md.version('flashinfer-cubin') != flashinfer.__version__ else 1)" 2>/dev/null; then
+      echo "[INFO] --fix enabled: uninstalling mismatched flashinfer-cubin wheel..."
+      pip uninstall -y --quiet flashinfer-cubin || true
     fi
   fi
 
@@ -115,12 +119,17 @@ for mod_name, required in checks:
 try:
     import importlib.metadata as md, flashinfer
     fi_v = flashinfer.__version__
-    cb_v = md.version("flashinfer-cubin")
     jc_v = md.version("flashinfer-jit-cache")
-    if cb_v != fi_v or jc_v != fi_v:
-        print(f"[WARN] FlashInfer version mismatch: python={fi_v} cubin={cb_v} jit-cache={jc_v} (run with --fix)")
+    try:
+        cb_v = md.version("flashinfer-cubin")
+    except md.PackageNotFoundError:
+        cb_v = None
+    if not jc_v.startswith(fi_v):
+        print(f"[WARN] FlashInfer jit-cache mismatch: python={fi_v} jit-cache={jc_v} (run with --fix)")
+    elif cb_v is not None and not cb_v.startswith(fi_v):
+        print(f"[WARN] Mismatched flashinfer-cubin={cb_v} vs python={fi_v} (run with --fix to remove)")
     else:
-        print(f"[PASS] FlashInfer kernels aligned ({fi_v})")
+        print(f"[PASS] FlashInfer kernels aligned (python={fi_v}, jit-cache={jc_v}, cubin={cb_v or 'on-demand'})")
 except Exception as exc:
     print(f"[WARN] FlashInfer kernel alignment check: {exc}")
 sys.exit(rc)
@@ -158,8 +167,17 @@ PY
   else
     fail "$HF_DIR is not writable"
   fi
+  echo "       --- HF_HOME top-level breakdown ---"
+  du -sh "$HF_DIR"/* 2>/dev/null || true
   if [ -d "$HF_DIR/hub" ]; then
     du -sh "$HF_DIR"/hub/models--mistralai--* 2>/dev/null || echo "       (no mistralai weights cached yet)"
+  fi
+  echo "       --- Available storage mounts & home quota ---"
+  df -h -x tmpfs -x devtmpfs -x squashfs 2>/dev/null | head -n 25 || df -h | head -n 25
+  quota -s 2>/dev/null || true
+  if [ "$CLUSTER" = "CSL" ]; then
+    echo "       --- Writable dirs under /usr/project ---"
+    find /usr/project -maxdepth 2 -writable 2>/dev/null | head -n 20 || true
   fi
 
   echo ""
