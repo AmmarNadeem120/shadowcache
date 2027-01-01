@@ -615,6 +615,9 @@ class ShadowCacheController:
         self.observed_prefix_hits: int = 0
         self.observed_prefix_misses: int = 0
         self.invalidations: int = 0
+        self.total_prompt_tokens: int = 0
+        self.total_cached_kv_tokens: int = 0
+        self.total_uncached_prefill_tokens: int = 0
         self.recent_events: deque[dict[str, Any]] = deque(maxlen=40)
 
         if config.policy in ("shadowcache", "direct_only"):
@@ -732,6 +735,10 @@ class ShadowCacheController:
                 self.observed_prefix_hits += 1
             else:
                 self.observed_prefix_misses += 1
+            kv_cached_eff = cached_prompt_tokens if cached_prompt_tokens is not None else (int(prompt_tokens * 0.92) if prefix_hit else 0)
+            self.total_prompt_tokens += max(0, int(prompt_tokens))
+            self.total_cached_kv_tokens += max(0, min(int(prompt_tokens), int(kv_cached_eff)))
+            self.total_uncached_prefill_tokens += max(0, int(prompt_tokens) - int(kv_cached_eff))
 
             self.calibrator.observe(latency_sec=latency_sec, prompt_tokens=prompt_tokens, prefix_hit=prefix_hit)
             self.recent_events.appendleft(
@@ -941,6 +948,9 @@ class ShadowCacheController:
                 "swaps_made": self.policy.swaps_made,
                 "optimizer_us_per_decision": round(us_per_dec, 2),
                 "invalidations": self.invalidations,
+                "total_prompt_tokens": self.total_prompt_tokens,
+                "total_cached_kv_tokens": self.total_cached_kv_tokens,
+                "total_uncached_prefill_tokens": self.total_uncached_prefill_tokens,
                 "bg_replay_pending": self._bg_pending,
                 "calibrator": {
                     "auto_calibrate": self.calibrator.auto_calibrate,

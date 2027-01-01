@@ -24,7 +24,7 @@ import time
 from typing import Any
 
 from fastapi import FastAPI, Request as FastAPIRequest
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 import httpx
 import numpy as np
 import uvicorn
@@ -257,7 +257,7 @@ def create_mock_vllm_app(prefix_cap: int = 4, cold_prefill_sec: float = 0.045, w
     state = {"hits_tokens": 0.0, "query_tokens": 0.0, "doc_map": {}, "next_id": 1}
 
     @mock_app.post("/v1/chat/completions")
-    async def mock_chat(request: FastAPIRequest) -> JSONResponse:
+    async def mock_chat(request: FastAPIRequest):
         body = await request.json()
         msgs = body.get("messages") or []
         sys_text = ""
@@ -282,26 +282,71 @@ def create_mock_vllm_app(prefix_cap: int = 4, cold_prefill_sec: float = 0.045, w
             state["query_tokens"] += float(prompt_toks)
             state["hits_tokens"] += float(cached_toks)
 
+        answer_text = (
+            f"Verified metric answer for {user_text[:52]} "
+            f"[vLLM {'WARM KV prefix hit' if p_hit else 'COLD prefill'}]."
+        )
+        usage_obj = {
+            "prompt_tokens": prompt_toks,
+            "completion_tokens": 16,
+            "total_tokens": prompt_toks + 16,
+            "prompt_tokens_details": {"cached_tokens": cached_toks},
+        }
+        model_id = body.get("model", "mistralai/Mistral-Small-4-119B-2603-NVFP4 (demo)")
+
+        if body.get("stream"):
+            # Simulate realistic TTFT (cold prefill vs warm KV hit) before streaming tokens
+            if not p_hit:
+                await asyncio.sleep(cold_prefill_sec)
+
+            async def _sse():
+                words = answer_text.split(" ")
+                per_tok = warm_decode_sec / max(1, len(words))
+                for idx, w in enumerate(words):
+                    await asyncio.sleep(per_tok)
+                    tok = w if idx == 0 else (" " + w)
+                    chunk = {
+                        "id": "chatcmpl-mock",
+                        "object": "chat.completion.chunk",
+                        "created": int(time.time()),
+                        "model": model_id,
+                        "choices": [
+                            {
+                                "index": 0,
+                                "delta": {"role": "assistant", "content": tok} if idx == 0 else {"content": tok},
+                                "finish_reason": None,
+                            }
+                        ],
+                    }
+                    yield f"data: {json.dumps(chunk)}\n\n".encode("utf-8")
+                final_chunk = {
+                    "id": "chatcmpl-mock",
+                    "object": "chat.completion.chunk",
+                    "created": int(time.time()),
+                    "model": model_id,
+                    "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
+                    "usage": usage_obj,
+                }
+                yield f"data: {json.dumps(final_chunk)}\n\n".encode("utf-8")
+                yield b"data: [DONE]\n\n"
+
+            return StreamingResponse(_sse(), media_type="text/event-stream")
+
         await asyncio.sleep(warm_decode_sec if p_hit else (cold_prefill_sec + warm_decode_sec))
         return JSONResponse(
             {
                 "id": "chatcmpl-mock",
                 "object": "chat.completion",
                 "created": int(time.time()),
-                "model": body.get("model", "mock-mistral"),
+                "model": model_id,
                 "choices": [
                     {
                         "index": 0,
-                        "message": {"role": "assistant", "content": f"Verified metric answer for {user_text[:40]}."},
+                        "message": {"role": "assistant", "content": answer_text},
                         "finish_reason": "stop",
                     }
                 ],
-                "usage": {
-                    "prompt_tokens": prompt_toks,
-                    "completion_tokens": 12,
-                    "total_tokens": prompt_toks + 12,
-                    "prompt_tokens_details": {"cached_tokens": cached_toks},
-                },
+                "usage": usage_obj,
             }
         )
 
@@ -319,7 +364,7 @@ def create_mock_vllm_app(prefix_cap: int = 4, cold_prefill_sec: float = 0.045, w
 
     @mock_app.get("/v1/models")
     async def mock_models() -> JSONResponse:
-        return JSONResponse({"object": "list", "data": [{"id": "mock-mistral", "object": "model"}]})
+        return JSONResponse({"object": "list", "data": [{"id": "mistralai/Mistral-Small-4-119B-2603-NVFP4 (demo)", "object": "model"}]})
 
     return mock_app
 

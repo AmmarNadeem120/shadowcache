@@ -1,0 +1,52 @@
+services:
+  # Instant no-GPU local demo (open http://127.0.0.1:8080/ui)
+  shadowcache-demo:
+    build: .
+    profiles: ["demo"]
+    command: ["demo", "--mock-upstream", "--mock-embedder", "--host", "0.0.0.0", "--port", "8080"]
+    ports:
+      - "8080:8080"
+
+  # Point ShadowCache at Mistral's cloud API (set MISTRAL_API_KEY in .env)
+  shadowcache-mistral-api:
+    build: .
+    profiles: ["mistral-api"]
+    command:
+      - "serve"
+      - "--upstream"
+      - "https://api.mistral.ai"
+      - "--upstream-api-key"
+      - "${MISTRAL_API_KEY}"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8080"
+      - "--policy"
+      - "shadowcache"
+      - "--semantic-cap"
+      - "256"
+      - "--prefix-cap"
+      - "8"
+    ports:
+      - "8080:8080"
+
+  # Drop-in proxy in front of an existing local vLLM / SGLang / Ollama server
+  shadowcache-vllm:
+    build: .
+    profiles: ["vllm"]
+    command:
+      - "serve"
+      - "--upstream"
+      - "${UPSTREAM_URL:-http://host.docker.internal:8000}"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8080"
+      - "--policy"
+      - "shadowcache"
+      - "--semantic-cap"
+      - "256"
+      - "--prefix-cap"
+      - "8"
+    ports:
+      - "8080:8080"

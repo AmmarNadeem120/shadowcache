@@ -137,6 +137,12 @@
     }
     .trace-q { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-family: var(--sans); }
 
+    .cmp-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11px; }
+    .cmp-table th, .cmp-table td { text-align: right; padding: 5px 4px; border-bottom: 1px solid #eef0f3; }
+    .cmp-table th:first-child, .cmp-table td:first-child { text-align: left; font-family: var(--sans); font-weight: 600; }
+    .cmp-table tr.win td { background: var(--hit-bg); color: var(--hit); font-weight: 600; }
+    .delta-pill { display: inline-block; margin-top: 6px; padding: 4px 8px; border-radius: 5px; font-family: var(--mono); font-size: 11px; font-weight: 600; background: var(--hit-bg); color: var(--hit); }
+
     dialog { border: 1px solid var(--border); border-radius: 8px; padding: 16px; width: min(560px, 92vw); }
     dialog textarea, dialog input { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-family: var(--sans); font-size: 13px; margin-bottom: 10px; }
   </style>
@@ -154,7 +160,8 @@
         <button data-policy="lfu">LFU</button>
         <button data-policy="bypass">Bypass</button>
       </div>
-      <button class="btn" id="burstBtn" title="Send 40 concurrent shared-document requests">Run 40-Req Burst</button>
+      <button class="btn primary" id="compareBtn" title="Replay identical workload across Bypass, LFU, and ShadowCache">Compare All 3</button>
+      <button class="btn" id="burstBtn" title="Send 40 concurrent shared-document requests">40-Req Burst</button>
       <button class="btn" id="resetBtn" title="Reset semantic cache and telemetry">Reset</button>
     </div>
   </header>
@@ -472,6 +479,147 @@
       } catch (e) {}
     }
 
+    function buildDeterministicStream(totalReqs) {
+      // Deterministic LCG predictable_sequences (3-question sessions per doc across all 8 docs)
+      let s = 42;
+      function nextInt(n) {
+        s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+        return s % n;
+      }
+      const out = [];
+      while (out.length < totalReqs) {
+        const d = nextInt(DOCS.length);
+        const doc = DOCS[d];
+        const qStart = nextInt(doc.questions.length);
+        for (let k = 0; k < 3 && out.length < totalReqs; k++) {
+          const qi = (qStart + k) % doc.questions.length;
+          out.push({ doc: doc, q: doc.questions[qi] });
+        }
+      }
+      return out;
+    }
+
+    async function executeWorkloadBatch(items, concurrency) {
+      let idx = 0;
+      const lats = [];
+      async function worker() {
+        while (idx < items.length) {
+          const cur = items[idx++];
+          const t0 = performance.now();
+          await fetch("/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-ShadowCache-Doc-ID": cur.doc.id,
+              "X-ShadowCache-Query": cur.q,
+            },
+            body: JSON.stringify({
+              model: activeModel,
+              messages: [
+                { role: "system", content: cur.doc.body },
+                { role: "user", content: cur.q },
+              ],
+              temperature: 0.0,
+              max_tokens: 32,
+              stream: false,
+            }),
+          });
+          lats.push(performance.now() - t0);
+          if (idx % 6 === 0) refreshTelemetry();
+        }
+      }
+      const workers = [];
+      for (let w = 0; w < concurrency; w++) workers.push(worker());
+      await Promise.all(workers);
+      lats.sort(function(a, b) { return a - b; });
+      const p95 = lats.length ? lats[Math.min(lats.length - 1, Math.floor(lats.length * 0.95))] : 0;
+      return { p95: p95 };
+    }
+
+    async function runCompareAll3() {
+      if (busy) return;
+      busy = true;
+      byId("compareBtn").disabled = true;
+      byId("burstBtn").disabled = true;
+      byId("sendBtn").disabled = true;
+      byId("cmpSection").style.display = "block";
+      byId("cmpBody").innerHTML = "";
+      byId("cmpDelta").innerHTML = "";
+
+      const fullStream = buildDeterministicStream(120);
+      const warmupItems = fullStream.slice(0, 40);
+      const evalItems = fullStream.slice(40);
+      const policies = ["bypass", "lfu", "shadowcache"];
+      const results = [];
+
+      try {
+        for (const pol of policies) {
+          byId("cmpStatus").textContent = "running " + pol + "...";
+          byId("compareBtn").textContent = "Running " + pol + "...";
+          await fetch("/admin/reset", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ policy: pol }),
+          });
+          await executeWorkloadBatch(warmupItems, 4);
+          const s0 = await (await fetch("/shadowcache/stats")).json();
+          const t0 = performance.now();
+          const evalRes = await executeWorkloadBatch(evalItems, 4);
+          const wallSec = (performance.now() - t0) / 1000.0;
+          const s1 = await (await fetch("/shadowcache/stats")).json();
+
+          const dHits = s1.semantic_hits - s0.semantic_hits;
+          const dMiss = s1.semantic_misses - s0.semantic_misses;
+          const dKvHits = s1.observed_prefix_hits - s0.observed_prefix_hits;
+          const dKvMiss = s1.observed_prefix_misses - s0.observed_prefix_misses;
+          const dUncached = (s1.total_uncached_prefill_tokens || 0) - (s0.total_uncached_prefill_tokens || 0);
+          const row = {
+            policy: pol,
+            wallSec: wallSec,
+            p95Ms: evalRes.p95,
+            semPct: (dHits + dMiss) > 0 ? (100.0 * dHits / (dHits + dMiss)) : 0.0,
+            kvPct: (dKvHits + dKvMiss) > 0 ? (100.0 * dKvHits / (dKvHits + dKvMiss)) : 0.0,
+            uncachedK: dUncached / 1000.0,
+            hhi: s1.doc_concentration_hhi,
+          };
+          results.push(row);
+          renderCompareTable(results);
+          await refreshTelemetry();
+        }
+        byId("cmpStatus").textContent = "done (80 eval reqs)";
+      } finally {
+        busy = false;
+        byId("compareBtn").disabled = false;
+        byId("burstBtn").disabled = false;
+        byId("sendBtn").disabled = false;
+        byId("compareBtn").textContent = "Compare All 3";
+      }
+    }
+
+    function renderCompareTable(rows) {
+      const bestWall = Math.min.apply(null, rows.map(function(r) { return r.wallSec; }));
+      byId("cmpBody").innerHTML = rows.map(function(r) {
+        const isWin = r.policy === "shadowcache" && r.wallSec <= bestWall * 1.02;
+        return '<tr class="' + (isWin ? "win" : "") + '"><td>' + escHtml(r.policy) +
+          "</td><td>" + r.wallSec.toFixed(2) + "s</td><td>" + r.p95Ms.toFixed(0) +
+          "ms</td><td>" + r.semPct.toFixed(1) + "%</td><td>" + r.kvPct.toFixed(1) +
+          "%</td><td>" + r.uncachedK.toFixed(0) + "k</td></tr>";
+      }).join("");
+      const lfu = rows.find(function(r) { return r.policy === "lfu"; });
+      const byp = rows.find(function(r) { return r.policy === "bypass"; });
+      const sc = rows.find(function(r) { return r.policy === "shadowcache"; });
+      if (sc && lfu && byp) {
+        const vsLfuTok = lfu.uncachedK > 0 ? ((1.0 - sc.uncachedK / lfu.uncachedK) * 100.0) : 0.0;
+        const vsBypWall = byp.wallSec > 0 ? ((1.0 - sc.wallSec / byp.wallSec) * 100.0) : 0.0;
+        const vsLfuWall = lfu.wallSec > 0 ? ((1.0 - sc.wallSec / lfu.wallSec) * 100.0) : 0.0;
+        byId("cmpDelta").innerHTML =
+          '<div class="delta-pill">ShadowCache: ' +
+          (vsLfuWall >= 0 ? "-" : "+") + Math.abs(vsLfuWall).toFixed(1) + "% wall vs LFU · " +
+          (vsLfuTok >= 0 ? "-" : "+") + Math.abs(vsLfuTok).toFixed(1) + "% uncached prefill vs LFU · " +
+          (vsBypWall >= 0 ? "-" : "+") + Math.abs(vsBypWall).toFixed(1) + "% wall vs Bypass</div>";
+      }
+    }
+
     async function runBurst() {
       if (busy) return;
       busy = true;
@@ -565,6 +713,7 @@
 
     byId("sendBtn").onclick = function() { sendChat(); };
     byId("burstBtn").onclick = function() { runBurst(); };
+    byId("compareBtn").onclick = function() { runCompareAll3(); };
     byId("promptInput").addEventListener("keydown", function(e) {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();

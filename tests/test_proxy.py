@@ -245,3 +245,51 @@ def test_proxy_chat_sse_invalidation_reset_and_concurrency() -> None:
                 assert stats2["policy"] == "lfu" and stats2["active_answers"] == 0
 
     asyncio.run(_run())
+
+
+def test_mock_vllm_sse_streaming_through_proxy() -> None:
+    from benchmarks.bench_proxy import create_mock_vllm_app
+
+    async def _run() -> None:
+        mock_vllm = create_mock_vllm_app(prefix_cap=2, cold_prefill_sec=0.005, warm_decode_sec=0.002)
+        cfg = ShadowCacheConfig(
+            upstream_url="http://mock-vllm.test",
+            policy="shadowcache",
+            semantic_cap=4,
+            prefix_cap=2,
+            window_size=32,
+            eval_interval=1,
+            use_mock_embedder=True,
+            vector_backend="numpy",
+            metrics_poll_interval_sec=0.0,
+            async_replay=False,
+        )
+        app = create_app(cfg, transport=httpx.ASGITransport(app=mock_vllm))
+        async with app.router.lifespan_context(app):
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://proxy.test"
+            ) as client:
+                doc = "Long system manual: " + ("pressure limit specification " * 30)
+                payload = {
+                    "model": "mistral-demo",
+                    "messages": [
+                        {"role": "system", "content": doc},
+                        {"role": "user", "content": "What is the pressure limit?"},
+                    ],
+                    "temperature": 0.0,
+                    "stream": True,
+                }
+                r1 = await client.post("/v1/chat/completions", json=payload)
+                assert r1.status_code == 200
+                assert r1.headers["X-ShadowCache-Status"] == "MISS"
+                assert "\"Verified\"" in r1.text and "\" metric\"" in r1.text and "[DONE]" in r1.text
+
+                r2 = await client.post("/v1/chat/completions", json=payload)
+                assert r2.status_code == 200
+                assert r2.headers["X-ShadowCache-Status"] == "HIT"
+                assert "Verified metric answer" in r2.text and "[DONE]" in r2.text
+
+                stats = (await client.get("/shadowcache/stats")).json()
+                assert stats["total_uncached_prefill_tokens"] > 0
+
+    asyncio.run(_run())
