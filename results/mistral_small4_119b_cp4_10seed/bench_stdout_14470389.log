@@ -1,0 +1,57 @@
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 15858.36it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/users/san53/shadowcache/shadowcache/embedder.py:77: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  self.dim = int(self._model.get_sentence_embedding_dimension() or 384)
+[NarrativeQA] Loaded 8 docs (mean_chars=48118, q_per_doc=4)
+[s=42 bypass          ] wall= 41.75s | p95= 1129.1ms | sem=  0.0% | kv= 86.7% | uncached=   473977 | F1=0.717 | HHI=0.000 | J=12394.4
+[s=42 lfu             ] wall= 26.39s | p95= 1241.5ms | sem= 45.7% | kv= 83.6% | uncached=   325827 | F1=0.707 | HHI=0.172 | J= 7860.6
+[s=42 doc_lfu         ] wall= 20.11s | p95=  902.5ms | sem= 44.0% | kv= 91.3% | uncached=   177822 | F1=0.706 | HHI=0.227 | J= 6026.9
+[s=42 direct_only     ] wall= 26.42s | p95= 1221.6ms | sem= 44.0% | kv= 84.0% | uncached=   326308 | F1=0.739 | HHI=0.203 | J= 7919.0
+[s=42 shadowcache     ] wall= 24.91s | p95= 1296.5ms | sem= 43.7% | kv= 85.9% | uncached=   288819 | F1=0.731 | HHI=0.211 | J= 7479.0
+[s=43 bypass          ] wall= 45.60s | p95= 1252.5ms | sem=  0.0% | kv= 85.0% | uncached=   539058 | F1=0.737 | HHI=0.000 | J=13686.9
+[s=43 lfu             ] wall= 24.55s | p95= 1244.5ms | sem= 50.7% | kv= 82.5% | uncached=   308773 | F1=0.727 | HHI=0.188 | J= 7357.0
+[s=43 doc_lfu         ] wall= 20.86s | p95= 1028.6ms | sem= 50.0% | kv= 87.7% | uncached=   215956 | F1=0.737 | HHI=0.242 | J= 6244.9
+[s=43 direct_only     ] wall= 20.58s | p95= 1130.6ms | sem= 54.7% | kv= 85.6% | uncached=   232272 | F1=0.757 | HHI=0.188 | J= 6174.0
+[s=43 shadowcache     ] wall= 19.50s | p95=  997.9ms | sem= 53.3% | kv= 87.7% | uncached=   203953 | F1=0.746 | HHI=0.211 | J= 5845.6
+[s=44 bypass          ] wall= 41.32s | p95= 1125.4ms | sem=  0.0% | kv= 88.1% | uncached=   422821 | F1=0.724 | HHI=0.000 | J=12398.3
+[s=44 lfu             ] wall= 24.98s | p95= 1091.9ms | sem= 46.0% | kv= 84.5% | uncached=   303139 | F1=0.715 | HHI=0.195 | J= 7484.3
+[s=44 doc_lfu         ] wall= 23.20s | p95= 1001.3ms | sem= 41.3% | kv= 88.9% | uncached=   233018 | F1=0.708 | HHI=0.273 | J= 6942.9
+[s=44 direct_only     ] wall= 23.68s | p95=  986.4ms | sem= 46.7% | kv= 85.7% | uncached=   275312 | F1=0.717 | HHI=0.188 | J= 7104.4
+[s=44 shadowcache     ] wall= 22.41s | p95=  986.7ms | sem= 47.3% | kv= 87.2% | uncached=   243520 | F1=0.741 | HHI=0.195 | J= 6715.2
+[s=45 bypass          ] wall= 46.84s | p95= 1178.0ms | sem=  0.0% | kv= 84.0% | uncached=   568866 | F1=0.743 | HHI=0.000 | J=14047.6
+[s=45 lfu             ] wall= 26.54s | p95= 1214.3ms | sem= 49.0% | kv= 80.7% | uncached=   350778 | F1=0.716 | HHI=0.156 | J= 7952.7
+[s=45 doc_lfu         ] wall= 21.95s | p95=  917.3ms | sem= 47.3% | kv= 88.0% | uncached=   229744 | F1=0.732 | HHI=0.289 | J= 6575.1
+[s=45 direct_only     ] wall= 27.17s | p95= 1117.0ms | sem= 48.0% | kv= 80.5% | uncached=   361670 | F1=0.748 | HHI=0.188 | J= 8138.9
+[s=45 shadowcache     ] wall= 22.34s | p95=  889.9ms | sem= 49.0% | kv= 86.1% | uncached=   253688 | F1=0.746 | HHI=0.203 | J= 6692.3
+[s=46 bypass          ] wall= 44.80s | p95= 1214.3ms | sem=  0.0% | kv= 85.0% | uncached=   535501 | F1=0.720 | HHI=0.000 | J=13423.2
+[s=46 lfu             ] wall= 35.41s | p95= 1470.2ms | sem= 36.0% | kv= 78.6% | uncached=   491977 | F1=0.703 | HHI=0.180 | J=10624.9
+[s=46 doc_lfu         ] wall= 28.00s | p95= 1187.9ms | sem= 33.7% | kv= 87.5% | uncached=   298302 | F1=0.716 | HHI=0.336 | J= 8379.8
+[s=46 direct_only     ] wall= 34.82s | p95= 1313.1ms | sem= 34.0% | kv= 79.9% | uncached=   476778 | F1=0.710 | HHI=0.188 | J=10431.7
+[s=46 shadowcache     ] wall= 32.52s | p95= 1376.2ms | sem= 36.7% | kv= 80.9% | uncached=   434388 | F1=0.730 | HHI=0.219 | J= 9753.9
+[s=47 bypass          ] wall= 44.63s | p95= 1247.6ms | sem=  0.0% | kv= 86.0% | uncached=   500847 | F1=0.713 | HHI=0.000 | J=13393.6
+[s=47 lfu             ] wall= 29.21s | p95= 1255.7ms | sem= 45.7% | kv= 80.5% | uncached=   381258 | F1=0.742 | HHI=0.203 | J= 8756.9
+[s=47 doc_lfu         ] wall= 26.30s | p95= 1142.0ms | sem= 38.3% | kv= 87.7% | uncached=   272193 | F1=0.724 | HHI=0.273 | J= 7892.8
+[s=47 direct_only     ] wall= 28.90s | p95= 1208.0ms | sem= 44.3% | kv= 81.8% | uncached=   365865 | F1=0.740 | HHI=0.203 | J= 8672.5
+[s=47 shadowcache     ] wall= 29.28s | p95= 1204.7ms | sem= 43.3% | kv= 82.0% | uncached=   369327 | F1=0.739 | HHI=0.234 | J= 8779.1
+[s=48 bypass          ] wall= 50.15s | p95= 1422.3ms | sem=  0.0% | kv= 81.8% | uncached=   658034 | F1=0.700 | HHI=0.000 | J=15042.4
+[s=48 lfu             ] wall= 33.57s | p95= 1462.2ms | sem= 45.0% | kv= 75.6% | uncached=   489243 | F1=0.703 | HHI=0.180 | J=10069.8
+[s=48 doc_lfu         ] wall= 32.38s | p95= 1387.1ms | sem= 37.7% | kv= 81.2% | uncached=   421567 | F1=0.726 | HHI=0.289 | J= 9698.7
+[s=48 direct_only     ] wall= 35.31s | p95= 1642.2ms | sem= 43.7% | kv= 75.0% | uncached=   513115 | F1=0.691 | HHI=0.195 | J=10550.1
+[s=48 shadowcache     ] wall= 32.76s | p95= 1553.9ms | sem= 44.3% | kv= 77.3% | uncached=   461331 | F1=0.710 | HHI=0.180 | J= 9814.8
+[s=49 bypass          ] wall= 45.73s | p95= 1248.8ms | sem=  0.0% | kv= 85.1% | uncached=   532144 | F1=0.700 | HHI=0.000 | J=13709.3
+[s=49 lfu             ] wall= 28.93s | p95= 1467.3ms | sem= 49.0% | kv= 78.4% | uncached=   390731 | F1=0.724 | HHI=0.180 | J= 8671.2
+[s=49 doc_lfu         ] wall= 26.84s | p95= 1219.7ms | sem= 43.3% | kv= 84.4% | uncached=   316098 | F1=0.663 | HHI=0.281 | J= 8046.8
+[s=49 direct_only     ] wall= 29.79s | p95= 1443.5ms | sem= 49.3% | kv= 76.8% | uncached=   417314 | F1=0.715 | HHI=0.188 | J= 8929.2
+[s=49 shadowcache     ] wall= 31.16s | p95= 1574.0ms | sem= 50.3% | kv= 74.7% | uncached=   447617 | F1=0.695 | HHI=0.188 | J= 9352.2
+[s=50 bypass          ] wall= 42.43s | p95= 1038.4ms | sem=  0.0% | kv= 86.8% | uncached=   473199 | F1=0.715 | HHI=0.000 | J=12724.3
+[s=50 lfu             ] wall= 27.43s | p95= 1258.7ms | sem= 52.0% | kv= 76.3% | uncached=   401310 | F1=0.708 | HHI=0.195 | J= 8219.2
+[s=50 doc_lfu         ] wall= 23.35s | p95= 1029.3ms | sem= 48.0% | kv= 85.6% | uncached=   263832 | F1=0.669 | HHI=0.273 | J= 6983.8
+[s=50 direct_only     ] wall= 26.27s | p95= 1265.0ms | sem= 51.7% | kv= 78.7% | uncached=   363242 | F1=0.724 | HHI=0.195 | J= 7878.9
+[s=50 shadowcache     ] wall= 23.46s | p95= 1210.7ms | sem= 54.7% | kv= 80.7% | uncached=   310082 | F1=0.706 | HHI=0.188 | J= 7033.8
+[s=51 bypass          ] wall= 45.92s | p95= 1306.2ms | sem=  0.0% | kv= 85.4% | uncached=   533951 | F1=0.736 | HHI=0.000 | J=13764.3
+[s=51 lfu             ] wall= 32.06s | p95= 1612.8ms | sem= 47.7% | kv= 76.2% | uncached=   466033 | F1=0.746 | HHI=0.156 | J= 9616.6
+[s=51 doc_lfu         ] wall= 25.78s | p95=  986.9ms | sem= 38.7% | kv= 87.7% | uncached=   276567 | F1=0.730 | HHI=0.352 | J= 7727.5
+[s=51 direct_only     ] wall= 27.19s | p95= 1444.7ms | sem= 45.0% | kv= 83.2% | uncached=   343746 | F1=0.725 | HHI=0.188 | J= 8165.2
+[s=51 shadowcache     ] wall= 27.49s | p95= 1227.7ms | sem= 45.0% | kv= 83.1% | uncached=   349711 | F1=0.725 | HHI=0.164 | J= 8245.9
+
+Saved results to results/mistral_small4_119b_cp4_10seed/bench_mistralai_Mistral-Small-4-119B-2603-NVFP4_narrativeqa_predictable_sequences_s42_43_44_45_46_47_48_49_50_51.csv and results/mistral_small4_119b_cp4_10seed/bench_mistralai_Mistral-Small-4-119B-2603-NVFP4_narrativeqa_predictable_sequences_s42_43_44_45_46_47_48_49_50_51.json
