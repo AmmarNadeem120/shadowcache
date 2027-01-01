@@ -98,7 +98,7 @@ python3 -u -m benchmarks.bench_proxy \
   --model "$MODEL" \
   --policies bypass lfu doc_lfu direct_only shadowcache \
   --workload predictable_sequences \
-  --dataset narrativeqa --n-docs 8 --q-per-doc 4 --doc-chars 48000 --seeds 42 43 44 \
+  --dataset narrativeqa --n-docs 8 --q-per-doc 4 --doc-chars 48000 --seeds ${SHADOWCACHE_SEEDS:-42 43 44 45 46 47 48 49 50 51} \
   --semantic-cap 16 --prefix-cap 4 --window-size 256 \
   --n-requests 400 --warmup 100 --concurrency 4 --max-tokens 48 \
   --output-dir "$OUT_DIR" 2>&1 | tee "$BENCH_LOG"
