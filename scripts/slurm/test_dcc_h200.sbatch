@@ -5,7 +5,7 @@
 #SBATCH --gres=gpu:h200:1
 #SBATCH --cpus-per-task=12
 #SBATCH --mem=128G
-#SBATCH --time=02:00:00
+#SBATCH --time=04:00:00
 #SBATCH --output=logs/sc_dcc_h200_test_%j.out
 #SBATCH --error=logs/sc_dcc_h200_test_%j.err
 
@@ -53,7 +53,7 @@ VLLM_PORT=$(( 18000 + JOB_OFFSET * 2 ))
 PROXY_PORT=$(( VLLM_PORT + 1 ))
 
 # Enforce genuine D=8 > C_p=4 KV capacity pressure (~10k tokens/doc -> ~2650 PagedAttention blocks)
-KV_BLOCKS=$(python3 scripts/calc_kv_blocks.py --doc-tokens 10000 --prefix-cap 4 --block-size 16 --concurrency 4)
+KV_BLOCKS=$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 16 --concurrency 4)
 echo "=== Launching stock vLLM for $MODEL (FP8) on 1x H200 (141 GB), kv_blocks=$KV_BLOCKS ==="
 
 vllm serve "$MODEL" \
@@ -95,7 +95,7 @@ python3 -u -m benchmarks.bench_proxy \
   --model "$MODEL" \
   --policies bypass lfu doc_lfu direct_only shadowcache \
   --workload predictable_sequences \
-  --n-docs 8 --q-per-doc 4 --doc-chars 40000 \
+  --dataset narrativeqa --n-docs 8 --q-per-doc 4 --doc-chars 48000 --seeds 42 43 44 \
   --semantic-cap 16 --prefix-cap 4 --window-size 256 \
-  --n-requests 320 --warmup 80 --concurrency 4 --max-tokens 48 \
+  --n-requests 400 --warmup 100 --concurrency 4 --max-tokens 48 \
   --output-dir "$OUT_DIR" 2>&1 | tee "$BENCH_LOG"

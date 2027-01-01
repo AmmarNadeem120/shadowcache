@@ -52,7 +52,7 @@ JOB_OFFSET=$(( ${SLURM_JOB_ID:-100} % 1000 ))
 VLLM_PORT=$(( 18000 + JOB_OFFSET * 2 ))
 PROXY_PORT=$(( VLLM_PORT + 1 ))
 
-KV_BLOCKS=$(python3 scripts/calc_kv_blocks.py --doc-tokens 10000 --prefix-cap 4 --block-size 16 --concurrency 4)
+KV_BLOCKS=$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 16 --concurrency 4)
 echo "=== Launching stock vLLM for $MODEL (FP8) on single-node 8x H200 (1,128 GB, TP=8), kv_blocks=$KV_BLOCKS ==="
 
 vllm serve "$MODEL" \
@@ -94,7 +94,7 @@ python3 -u -m benchmarks.bench_proxy \
   --model "$MODEL" \
   --policies bypass lfu doc_lfu direct_only shadowcache \
   --workload predictable_sequences \
-  --n-docs 8 --q-per-doc 4 --doc-chars 40000 \
+  --dataset narrativeqa --n-docs 8 --q-per-doc 4 --doc-chars 48000 --seeds 42 43 44 \
   --semantic-cap 16 --prefix-cap 4 --window-size 256 \
   --n-requests 400 --warmup 100 --concurrency 4 --max-tokens 48 \
   --output-dir "$OUT_DIR" 2>&1 | tee "$BENCH_LOG"

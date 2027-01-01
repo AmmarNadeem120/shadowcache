@@ -79,6 +79,7 @@ vllm serve "$MODEL" \
   --pipeline-parallel-size 3 \
   --enable-expert-parallel \
   --enable-prefix-caching \
+  --num-gpu-blocks-override "$(python3 scripts/calc_kv_blocks.py --doc-tokens 12500 --prefix-cap 4 --block-size 16 --concurrency 4)" \
   --load-format mistral \
   --config-format mistral \
   --tokenizer-mode mistral \
@@ -117,7 +118,7 @@ python3 -u -m benchmarks.bench_proxy \
   --model "$MODEL" \
   --policies bypass lfu doc_lfu direct_only shadowcache \
   --workload predictable_sequences \
-  --n-docs 8 --q-per-doc 4 --doc-chars 40000 \
+  --dataset narrativeqa --n-docs 8 --q-per-doc 4 --doc-chars 48000 --seeds 42 43 44 \
   --semantic-cap 16 --prefix-cap 4 --window-size 256 \
   --n-requests 400 --warmup 100 --concurrency 4 --max-tokens 48 \
   --output-dir "$OUT_DIR" 2>&1 | tee "$BENCH_LOG"
