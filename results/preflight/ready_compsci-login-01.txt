@@ -1,0 +1,94 @@
+=== ShadowCache Pre-Run Readiness Check (CSL / compsci-login-01) ===
+Timestamp: 2027-01-01T11:53:34Z
+Repo HEAD: 8d07358
+Venv:      /home/users/san53/.venvs/semcache
+HF_HOME:   /usr/project/xtmp/san53/hf_cache
+
+--- 1. Virtualenv & Python Stack ---
+[PASS] Activated /home/users/san53/.venvs/semcache (Python 3.12.13)
+[INFO] --fix enabled: aligning flashinfer-jit-cache & flashinfer-cubin with flashinfer-python...
+ERROR: Could not find a version that satisfies the requirement flashinfer-cubin==0.7.8.post1 (from versions: 0.4.0, 0.4.1, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.6.0, 0.6.1, 0.6.2, 0.6.3, 0.6.4, 0.6.5, 0.6.6, 0.6.7, 0.6.7.post1, 0.6.7.post2, 0.6.7.post3, 0.6.8rc1, 0.6.8, 0.6.8.post1, 0.6.9rc1, 0.6.9, 0.6.10rc1, 0.6.10, 0.6.10.post1, 0.6.11rc1, 0.6.11, 0.6.11.post1, 0.6.11.post2, 0.6.11.post3, 0.6.12rc1, 0.6.12rc2, 0.6.12rc3, 0.6.12, 0.6.13rc1, 0.6.13rc2, 0.6.13)
+ERROR: No matching distribution found for flashinfer-cubin==0.7.8.post1
+Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+Traceback (most recent call last):
+  File "/home/users/san53/.venvs/semcache/bin/vllm", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/entrypoints/cli/main.py", line 108, in main
+    cmd.subparser_init(subparsers).set_defaults(dispatch_function=cmd.cmd)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/entrypoints/cli/serve.py", line 191, in subparser_init
+    serve_parser = make_arg_parser(serve_parser)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/entrypoints/common/cli_args.py", line 514, in make_arg_parser
+    parser = AsyncEngineArgs.add_cli_args(parser)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/engine/arg_utils.py", line 3372, in add_cli_args
+    parser = EngineArgs.add_cli_args(parser)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/engine/arg_utils.py", line 1714, in add_cli_args
+    logging_config_kwargs = get_kwargs(VllmConfig)["logging_config"]
+                            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/engine/arg_utils.py", line 460, in get_kwargs
+    return copy.deepcopy(_compute_kwargs(cls))
+                         ^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/engine/arg_utils.py", line 354, in _compute_kwargs
+    default = default.default_factory()  # type: ignore[call-arg]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/pydantic/_internal/_dataclasses.py", line 121, in __init__
+    s.__pydantic_validator__.validate_python(ArgsKwargs(args, kwargs), self_instance=s)
+  File "/home/users/san53/.venvs/semcache/lib/python3.12/site-packages/vllm/config/device.py", line 46, in __post_init__
+    raise RuntimeError(
+RuntimeError: Failed to infer device type, please set the environment variable `VLLM_LOGGING_LEVEL=DEBUG` to turn on verbose logging to help debug the issue.
+Ignoring incompatible flashinfer-cubin package (cubins will be downloaded on demand to /home/users/san53/.cache/flashinfer/cubins): flashinfer-cubin version (0.6.13) does not match flashinfer version (0.7.8.post1). Run `flashinfer download-kernels` to install matching kernel wheels, or set FLASHINFER_DISABLE_VERSION_CHECK=1 to use the installed version anyway.
+[PASS] import vllm (0.36.0)
+[PASS] import torch (2.14.0+cu130)
+[PASS] import mistral_common (1.13.1)
+[PASS] import flashinfer (0.7.8.post1)
+[PASS] import flashinfer_jit_cache (0.7.8.post1+cu130)
+[FAIL] import ray: No module named 'ray'
+[PASS] import fastapi (0.136.3)
+[PASS] import uvicorn (0.58.0)
+[PASS] import httpx (0.29.0)
+[PASS] import numpy (2.3.5)
+[PASS] import numba (0.65.0)
+[PASS] import datasets (5.2.0)
+[PASS] import pynvml (ok)
+[PASS] import shadowcache.proxy (ok)
+[PASS] import benchmarks.bench_proxy (ok)
+[WARN] FlashInfer version mismatch: python=0.7.8.post1 cubin=0.6.13 jit-cache=0.7.8.post1+cu130 (run with --fix)
+
+--- 2. KV Block Calculator & CUDA Toolchain ---
+[PASS] calc_kv_blocks.py -> 3275 blocks
+[PASS] g++-14 present (/usr/bin/g++-14)
+
+--- 3. Scratch Disk & HF Cache Headroom ---
+       Filesystem       Size  Used Avail Use% Mounted on
+       xtmp:/xtmp_data  400T  250T  151T  63% /usr/project/xtmp
+[PASS] /usr/project/xtmp/san53/hf_cache writable with 153996G free (>= 500G target)
+11M	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Large-3-675B-Instruct-2512-NVFP4
+9.6M	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Large-4-1T-A52B-NVFP4
+240K	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Nemo-Instruct-2407
+260K	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Small-24B-Instruct-2501
+5.1M	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--Mistral-Small-4-119B-2603-NVFP4
+5.0M	/usr/project/xtmp/san53/hf_cache/hub/models--mistralai--NemoChonk-Nano-95B-A7B-Preview
+
+--- 4. Hugging Face Auth, Model Gating & NarrativeQA Check ---
+[WARN] HF token present: False
+[PASS] HF access OK: mistralai/Mistral-Small-4-119B-2603-NVFP4 (gated=False)
+[PASS] HF access OK: mistralai/Mistral-Large-3-675B-Instruct-2512-NVFP4 (gated=False)
+[PASS] HF access OK: mistralai/Mistral-Large-4-1T-A52B-NVFP4 (gated=False)
+[PASS] HF dataset reachable: deepmind/narrativeqa (sha=2e643e73)
+
+--- 5. End-to-End Proxy + Benchmark Driver Dry-Run (CPU Mock) ---
+[PASS] bench_proxy mock smoke test succeeded (3 policies, 40 reqs)
+
+--- 6. Git Push Dry-Run & Slurm Queue ---
+[PASS] git push --dry-run origin main succeeded (EXIT trap auto-sync ready)
+     JOBID      PARTITION               NAME    STATE       TIME  NODES            TRES_PER_NODE           START_TIME   NODELIST(REASON)
+  14467831    compsci-gpu      sc_ml4_1t_8bw  PENDING       0:00      2  gres/gpu:rtx_pro_6000:4  2027-01-03T01:05:34         (Priority)
+  14467830    compsci-gpu        sc_ml3_675b  PENDING       0:00      2  gres/gpu:rtx_pro_6000:4  2027-01-02T15:29:14         (Priority)
+  14467108    compsci-gpu        rdg-ml-real  RUNNING    7:39:07      1  gres/gpu:rtx_pro_6000:1  2026-12-31T23:15:55 compsci-cluster-fitz-48
+  14467107    compsci-gpu       rdg-ml-match  RUNNING    8:04:28      1  gres/gpu:rtx_pro_6000:1  2026-12-31T22:50:34 compsci-cluster-fitz-47
+
+=== SUMMARY (CSL / compsci-login-01): FAILS=1 WARNS=0 ===
