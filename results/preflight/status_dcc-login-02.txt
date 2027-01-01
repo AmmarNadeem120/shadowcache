@@ -1,0 +1,17 @@
+=== Cluster Status Snapshot: 2027-01-01T08:58:44Z on dcc-login-02 ===
+
+=== 1. Active Queue (squeue -u san53) ===
+     JOBID      PARTITION               NAME    STATE       TIME  NODES          TRES_PER_NODE       NODELIST(REASON)
+  65448309  scavenger-gpu    sc_dcc_ms4_ada4  PENDING       0:00      1    gres/gpu:6000_ada:4            (Resources)
+  65448310  scavenger-gpu   sc_dcc_dev2_ada4  PENDING       0:00      1 gres/gpu:6000_ada_gene             (Priority)
+
+=== 2. Estimated Start Times (squeue -u san53 --start) ===
+     JOBID               NAME    STATE           START_TIME  NODES       NODELIST(REASON)
+  65448310   sc_dcc_dev2_ada4  PENDING  2027-01-01T10:57:03      1             (Priority)
+  65448309    sc_dcc_ms4_ada4  PENDING  2027-01-01T11:35:18      1            (Resources)
+
+=== 3. Recent Job History (sacct today) ===
+    65448309      sc_dcc_ms4_ada4   scavenger-gpu        PENDING     00:00:00      0:0 
+    65448310     sc_dcc_dev2_ada4   scavenger-gpu        PENDING     00:00:00      0:0 
+
+=== 4. Tail of Most Recent Active Logs ===
