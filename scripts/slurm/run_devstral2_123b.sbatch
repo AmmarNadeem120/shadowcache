@@ -45,8 +45,9 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export PYTHONPATH="$PWD:${PYTHONPATH:-}"
 
 MODEL="mistralai/Devstral-2-123B-Instruct-2512"
-VLLM_PORT=8000
-PROXY_PORT=8080
+JOB_OFFSET=$(( ${SLURM_JOB_ID:-100} % 1000 ))
+VLLM_PORT=$(( 18000 + JOB_OFFSET * 2 ))
+PROXY_PORT=$(( VLLM_PORT + 1 ))
 
 echo "=== Launching stock vLLM for $MODEL on 2x Blackwell (192GB, TP=2) ==="
 vllm serve "$MODEL" \

@@ -46,9 +46,10 @@ export PYTHONPATH="$PWD:${PYTHONPATH:-}"
 nvidia-smi --query-gpu=name,memory.total,power.limit --format=csv | tee "$OUT_DIR/gpu_info_${SLURM_JOB_ID:-local}.csv"
 
 MODEL="mistralai/Mistral-Large-3-675B-Instruct-2512-NVFP4"
-VLLM_PORT=8000
-PROXY_PORT=8080
-RAY_PORT=6379
+JOB_OFFSET=$(( ${SLURM_JOB_ID:-100} % 1000 ))
+VLLM_PORT=$(( 18000 + JOB_OFFSET * 2 ))
+PROXY_PORT=$(( VLLM_PORT + 1 ))
+RAY_PORT=$(( 26000 + JOB_OFFSET ))
 
 mapfile -t NODES < <(scontrol show hostnames "$SLURM_JOB_NODELIST")
 HEAD_NODE="${NODES[0]}"
@@ -57,12 +58,12 @@ HEAD_IP="$(srun --nodes=1 --ntasks=1 -w "$HEAD_NODE" hostname --ip-address | awk
 
 echo "=== Starting 2-node Ray cluster: head=$HEAD_NODE ($HEAD_IP), worker=$WORKER_NODE ==="
 srun --nodes=1 --ntasks=1 -w "$HEAD_NODE" \
-  ray start --head --node-ip-address="$HEAD_IP" --port="$RAY_PORT" --num-gpus=4 --block \
+  ray start --head --node-ip-address="$HEAD_IP" --port="$RAY_PORT" --num-gpus=4 --object-store-memory=8000000000 --block \
   > "logs/ray_head_${SLURM_JOB_ID:-local}.log" 2>&1 &
 sleep 10
 
 srun --nodes=1 --ntasks=1 -w "$WORKER_NODE" \
-  ray start --address="${HEAD_IP}:${RAY_PORT}" --num-gpus=4 --block \
+  ray start --address="${HEAD_IP}:${RAY_PORT}" --num-gpus=4 --object-store-memory=8000000000 --block \
   > "logs/ray_worker_${SLURM_JOB_ID:-local}.log" 2>&1 &
 sleep 10
 
