@@ -93,11 +93,13 @@ set +e
 
   echo ""
   echo "=== 1. Ensure Go 1.24+ & Scratch Caches ==="
-  mkdir -p "${XTMP_ROOT}/gopath" "${XTMP_ROOT}/gocache" "${XTMP_ROOT}/gomodcache" "${XTMP_ROOT}/gotmp"
+  LOCAL_TMP="/tmp/sc-gotmp-${USER}"
+  mkdir -p "${XTMP_ROOT}/gopath" "${XTMP_ROOT}/gocache" "${XTMP_ROOT}/gomodcache" "$LOCAL_TMP"
   export GOPATH="${XTMP_ROOT}/gopath"
   export GOCACHE="${XTMP_ROOT}/gocache"
   export GOMODCACHE="${XTMP_ROOT}/gomodcache"
-  export GOTMPDIR="${XTMP_ROOT}/gotmp"
+  export GOTMPDIR="$LOCAL_TMP"
+  export TMPDIR="$LOCAL_TMP"
   export CGO_ENABLED=1
   export GOMAXPROCS=4
 
