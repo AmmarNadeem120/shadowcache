@@ -229,6 +229,18 @@ impl RollingWindow {
         };
         sum / (self.size as f64)
     }
+
+    pub fn mean_base_cost(&self) -> f64 {
+        if self.size == 0 {
+            return 0.0;
+        }
+        let sum: f64 = if self.size < self.max_len {
+            self.r_costs[..self.size].iter().sum()
+        } else {
+            self.r_costs.iter().sum()
+        };
+        sum / (self.size as f64)
+    }
 }
 
 #[inline(always)]
@@ -527,10 +539,16 @@ pub struct DampedPhysicsCalibrator {
     pub default_p_per_1k: f64,
     pub default_r: f64,
     pub ema_min_alpha: f64,
+    pub window_len: usize,
     pub ema_cold_sec_per_1k: Option<f64>,
     pub ema_base_r_sec: Option<f64>,
     pub n_warm_obs: usize,
     pub n_cold_obs: usize,
+    warm_sec_per_tok: Vec<f64>,
+    warm_out_toks: Vec<usize>,
+    warm_raw_lat: Vec<f64>,
+    cold_samples: Vec<(f64, f64, usize)>,
+    sec_per_out_tok: Option<f64>,
 }
 
 impl DampedPhysicsCalibrator {
@@ -540,10 +558,49 @@ impl DampedPhysicsCalibrator {
             default_p_per_1k: 1.0,
             default_r: 1.0,
             ema_min_alpha: ema_min_alpha.clamp(0.005, 0.5),
+            window_len: 64,
             ema_cold_sec_per_1k: None,
             ema_base_r_sec: None,
             n_warm_obs: 0,
             n_cold_obs: 0,
+            warm_sec_per_tok: Vec::new(),
+            warm_out_toks: Vec::new(),
+            warm_raw_lat: Vec::new(),
+            cold_samples: Vec::new(),
+            sec_per_out_tok: None,
+        }
+    }
+
+    fn quantile(vals: &[f64], q: f64) -> f64 {
+        let mut s = vals.to_vec();
+        s.sort_by(|a, b| a.total_cmp(b));
+        let idx = ((q * ((s.len() - 1) as f64)).round() as usize).min(s.len() - 1);
+        s[idx]
+    }
+
+    fn recompute(&mut self) {
+        if !self.warm_sec_per_tok.is_empty() && !self.warm_out_toks.is_empty() {
+            let rate = Self::quantile(&self.warm_sec_per_tok, 0.20).max(1e-6);
+            let out_f: Vec<f64> = self.warm_out_toks.iter().map(|&x| x as f64).collect();
+            let med_out = Self::quantile(&out_f, 0.50).max(1.0);
+            self.sec_per_out_tok = Some(rate);
+            self.ema_base_r_sec = Some((rate * med_out).max(1e-4));
+        } else if !self.warm_raw_lat.is_empty() {
+            self.sec_per_out_tok = None;
+            self.ema_base_r_sec = Some(Self::quantile(&self.warm_raw_lat, 0.20).max(1e-4));
+        }
+        if !self.cold_samples.is_empty() {
+            if let Some(base_r) = self.ema_base_r_sec {
+                let mut p_vals = Vec::with_capacity(self.cold_samples.len());
+                for &(lat, tok_k, out_t) in &self.cold_samples {
+                    let r_req = match (self.sec_per_out_tok, out_t) {
+                        (Some(rate), o) if o > 0 => rate * (o as f64),
+                        _ => base_r,
+                    };
+                    p_vals.push((lat - r_req).max(1e-4) / tok_k);
+                }
+                self.ema_cold_sec_per_1k = Some(Self::quantile(&p_vals, 0.50).max(1e-4));
+            }
         }
     }
 
@@ -559,31 +616,47 @@ impl DampedPhysicsCalibrator {
     }
 
     pub fn observe(&mut self, latency_sec: f64, prompt_tokens: usize, prefix_hit: bool) {
+        self.observe_with_output(latency_sec, prompt_tokens, prefix_hit, 0);
+    }
+
+    pub fn observe_with_output(
+        &mut self,
+        latency_sec: f64,
+        prompt_tokens: usize,
+        prefix_hit: bool,
+        output_tokens: usize,
+    ) {
         if !self.auto_calibrate || latency_sec <= 0.0 {
             return;
         }
         let tok_k = ((prompt_tokens.max(1) as f64) / 1024.0).max(0.25);
         if prefix_hit {
-            let obs_r = latency_sec.max(1e-4);
             self.n_warm_obs += 1;
-            let alpha = self.ema_min_alpha.max(1.0 / (self.n_warm_obs as f64));
-            self.ema_base_r_sec = Some(match self.ema_base_r_sec {
-                None => obs_r,
-                Some(prev) => (1.0 - alpha) * prev + alpha * obs_r,
-            });
-        } else if let Some(base_r) = self.ema_base_r_sec {
-            let obs_p_per_1k = (latency_sec - base_r).max(1e-4) / tok_k;
+            self.warm_raw_lat.push(latency_sec.max(1e-4));
+            if self.warm_raw_lat.len() > self.window_len {
+                self.warm_raw_lat.remove(0);
+            }
+            if output_tokens > 0 {
+                self.warm_sec_per_tok
+                    .push((latency_sec / (output_tokens as f64)).max(1e-6));
+                self.warm_out_toks.push(output_tokens);
+                if self.warm_sec_per_tok.len() > self.window_len {
+                    self.warm_sec_per_tok.remove(0);
+                    self.warm_out_toks.remove(0);
+                }
+            }
+            self.recompute();
+        } else {
             self.n_cold_obs += 1;
-            let alpha = self.ema_min_alpha.max(1.0 / (self.n_cold_obs as f64));
-            self.ema_cold_sec_per_1k = Some(match self.ema_cold_sec_per_1k {
-                None => obs_p_per_1k,
-                Some(prev) => (1.0 - alpha) * prev + alpha * obs_p_per_1k,
-            });
+            self.cold_samples.push((latency_sec, tok_k, output_tokens));
+            if self.cold_samples.len() > self.window_len {
+                self.cold_samples.remove(0);
+            }
+            self.recompute();
         }
     }
 }
 
-/// Configuration for ShadowCachePolicy.
 #[derive(Debug, Clone)]
 pub struct PolicyConfig {
     pub semantic_cap: usize,
@@ -672,6 +745,35 @@ impl ShadowCachePolicy {
         }
 
         self.miss_counter += 1;
+        let cand_freq = self.window.key_counts.get(&ev.key_id).copied().unwrap_or(0);
+
+        // Proposition 1 boundary guard: when P < R (decode/reasoning-dominated),
+        // fall back to O(1) windowed LFU admission without waiting on eval_interval.
+        let mean_p_guard = self.window.mean_prefix_cost();
+        let mean_r_guard = self.window.mean_base_cost();
+        if mean_p_guard < mean_r_guard {
+            if let Some((&min_k, _)) = self
+                .cache
+                .iter()
+                .min_by_key(|(k, _)| (self.window.key_counts.get(k).copied().unwrap_or(0), **k))
+            {
+                let min_freq = self.window.key_counts.get(&min_k).copied().unwrap_or(0);
+                if cand_freq > min_freq {
+                    self.cache.remove(&min_k);
+                    self.cache.insert(ev.key_id, ev.document_id);
+                    self.swaps_made += 1;
+                    return MissDecision {
+                        admitted: true,
+                        evicted_key: Some(min_k),
+                    };
+                }
+            }
+            return MissDecision {
+                admitted: false,
+                evicted_key: None,
+            };
+        }
+
         if self.cfg.eval_interval > 1 && !self.miss_counter.is_multiple_of(self.cfg.eval_interval) {
             return MissDecision {
                 admitted: false,
@@ -680,7 +782,6 @@ impl ShadowCachePolicy {
         }
 
         self.decisions_made += 1;
-        let cand_freq = self.window.key_counts.get(&ev.key_id).copied().unwrap_or(0);
         let has_stale = self
             .cache
             .keys()
@@ -786,8 +887,9 @@ impl ShadowCachePolicy {
             };
 
         let mean_p = self.window.mean_prefix_cost();
+        let mean_r = self.window.mean_base_cost();
         let scale = ((size.max(1) as f64) / ((32 * self.cfg.semantic_cap.max(1)) as f64)).sqrt();
-        let threshold = self.cfg.margin_p_mult * mean_p * scale;
+        let threshold = self.cfg.margin_p_mult * mean_p.max(mean_r) * scale;
 
         let victim = match best_victim {
             Some(v) if (baseline_cost - best_cost) > threshold => v,

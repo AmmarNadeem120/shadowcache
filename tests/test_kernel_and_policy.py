@@ -221,3 +221,30 @@ vllm:kv_cache_usage_perc{model_name="mistral"} 0.81
         }
     )
     assert not ext_hi.cacheable and ext_hi.bypass_reason == "high_temperature"
+
+
+def test_calibrator_concurrency_hol_blocking_and_cot_reasoning() -> None:
+    from shadowcache.telemetry import DampedPhysicsCalibrator
+
+    # 1. C=4 head-of-line blocking: 70% of warm hits stalled 3.5-8.0s behind cold prefills,
+    #    30% uncontended at ~0.18s for 48-token answers; cold 12k prefills take ~5.8s.
+    cal = DampedPhysicsCalibrator(auto_calibrate=True)
+    for i in range(40):
+        lat = 0.18 if (i % 10) < 3 else (3.5 + (i % 5) * 1.1)
+        cal.observe(latency_sec=lat, prompt_tokens=12000, prefix_hit=True, output_tokens=48)
+    for i in range(20):
+        cal.observe(latency_sec=5.8 + (i % 3) * 0.4, prompt_tokens=12000, prefix_hit=False, output_tokens=48)
+    p_est, r_est = cal.estimate_pr(12000)
+    assert p_est / r_est > 20.0, f"Expected high P/R despite HOL blocking, got {p_est/r_est:.2f}x"
+
+    # 2. Heterogeneous CoT reasoning (30% short 20-tok answers, 70% long 1,500-tok answers, 2k prompt)
+    #    Output-token normalization must prevent p20 from underestimating R and falsely inflating P/R.
+    cal_cot = DampedPhysicsCalibrator(auto_calibrate=True)
+    for i in range(40):
+        out_toks = 20 if (i % 10) < 3 else 1500
+        cal_cot.observe(latency_sec=0.005 * out_toks, prompt_tokens=2048, prefix_hit=True, output_tokens=out_toks)
+    for i in range(15):
+        out_toks = 1500
+        cal_cot.observe(latency_sec=0.35 + 0.005 * out_toks, prompt_tokens=2048, prefix_hit=False, output_tokens=out_toks)
+    p_cot, r_cot = cal_cot.estimate_pr(2048)
+    assert p_cot / r_cot < 0.2, f"Expected P/R < 0.2 on CoT reasoning, got {p_cot/r_cot:.2f}x"

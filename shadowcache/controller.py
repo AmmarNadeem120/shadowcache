@@ -370,7 +370,21 @@ class ShadowCachePolicy(BaseEvictionPolicy):
         """Pure snapshot evaluation safe to execute off the critical path in a worker thread."""
         if size <= 0 or not cache_snapshot:
             return None, None
+        mean_p = float(np.mean(r_ps[:size])) if size < r_ps.shape[0] else float(np.mean(r_ps))
+        mean_r = float(np.mean(r_rs[:size])) if size < r_rs.shape[0] else float(np.mean(r_rs))
         cand_freq = win_counts.get(event.key_id, 0)
+        # Proposition 1 boundary guard: when P < R (decode/reasoning-dominated), fall back to O(1) LFU
+        if mean_p < mean_r:
+            min_key = None
+            min_freq = 10**9
+            for k in cache_snapshot:
+                f = win_counts.get(k, 0)
+                if f < min_freq:
+                    min_freq = f
+                    min_key = k
+            if min_key is not None and cand_freq > min_freq:
+                return min_key, None
+            return None, None
         has_stale = any(win_counts.get(k, 0) == 0 for k in cache_snapshot)
         if cand_freq <= 1 and not has_stale:
             return None, None
@@ -466,9 +480,8 @@ class ShadowCachePolicy(BaseEvictionPolicy):
                         best_cost = float(blk_cost)
                         best_action = ("plan", out_sorted[0], d_out, target_arr)
 
-        mean_p = float(np.mean(r_ps[:size])) if size < r_ps.shape[0] else float(np.mean(r_ps))
         scale = float(np.sqrt(max(size, 1) / max(32.0 * max(self.semantic_cap, 1), 1.0)))
-        threshold = self.margin_p_mult * mean_p * scale
+        threshold = self.margin_p_mult * max(mean_p, mean_r) * scale
         if best_action is None or (baseline_cost - best_cost) <= threshold:
             return None, None
 
@@ -507,10 +520,16 @@ class ShadowCachePolicy(BaseEvictionPolicy):
                     self._migration_plan = None
                 return victim
 
+        r_docs, r_keys, r_ps, r_rs, start_idx, size = self.window.ring_view()
+        if size > 0:
+            mp = float(np.mean(r_ps[:size])) if size < r_ps.shape[0] else float(np.mean(r_ps))
+            mr = float(np.mean(r_rs[:size])) if size < r_rs.shape[0] else float(np.mean(r_rs))
+            if mp < mr:
+                min_key = min(self.cache, key=lambda k: win_counts.get(k, 0))
+                return min_key if cand_freq > win_counts.get(min_key, 0) else None
+
         if self.eval_interval > 1 and (self._miss_counter % self.eval_interval != 0):
             return None
-
-        r_docs, r_keys, r_ps, r_rs, start_idx, size = self.window.ring_view()
         victim, plan_pair = self.evaluate_from_snapshot(
             event=event,
             r_docs=r_docs,
@@ -740,7 +759,7 @@ class ShadowCacheController:
             self.total_cached_kv_tokens += max(0, min(int(prompt_tokens), int(kv_cached_eff)))
             self.total_uncached_prefill_tokens += max(0, int(prompt_tokens) - int(kv_cached_eff))
 
-            self.calibrator.observe(latency_sec=latency_sec, prompt_tokens=prompt_tokens, prefix_hit=prefix_hit)
+            self.calibrator.observe(latency_sec=latency_sec, prompt_tokens=prompt_tokens, prefix_hit=prefix_hit, output_tokens=output_tokens)
             self.recent_events.appendleft(
                 {
                     "ts": round(time.time(), 2),

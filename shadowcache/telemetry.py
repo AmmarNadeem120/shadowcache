@@ -19,14 +19,18 @@ class CalibratorSnapshot:
 
 
 class DampedPhysicsCalibrator:
-    """Online damped (P, R) hardware calibrator with neutral 1:1 cold-start prior.
+    """Concurrency-safe online (P, R) hardware calibrator with neutral 1:1 cold-start prior.
 
-    Separates:
-      - warm prefix hit total latency  ~= R_obs
-      - cold prefix miss total latency ~= P_obs + R_obs  =>  P_obs = max(1e-4, cold_lat - ema_R)
-    Uses decaying step size alpha = max(ema_min_alpha, 1 / n_obs) so early samples stabilize
-    without oscillation while remaining responsive to traffic or batch-size shifts.
-    Automatically detects short-context P/R < 1 regimes and stops sacrificing semantic hits.
+    Under concurrent continuous batching (C > 1) with chunked prefill, raw mean warm-hit
+    latency gets polluted by head-of-line blocking behind concurrent cold prefills.
+    To isolate true uncontended decode cost R while staying accurate under heterogeneous
+    output lengths (e.g. short QA vs. long reasoning), we maintain a rolling window of
+    recent observations and compute:
+      - Uncontended decode rate: p20(warm_latency / output_tokens) * p50(output_tokens)
+        (or p20(warm_latency) when output_tokens is unavailable)
+      - Cold prefill cost per 1k tokens: p50(max(1e-4, cold_latency - R_req) / (prompt_tokens/1024))
+    Falls back cleanly to identical estimates when C=1 and still detects P/R < 1 on short
+    prompts or long chain-of-thought outputs.
     """
 
     def __init__(
@@ -35,22 +39,62 @@ class DampedPhysicsCalibrator:
         default_p_per_1k: float = 1.0,
         default_r: float = 1.0,
         ema_min_alpha: float = 0.05,
+        window_len: int = 64,
     ) -> None:
         self.auto_calibrate = auto_calibrate
         self.default_p_per_1k = max(1e-4, float(default_p_per_1k))
         self.default_r = max(1e-4, float(default_r))
         self.ema_min_alpha = max(0.005, min(0.5, float(ema_min_alpha)))
+        self.window_len = max(8, int(window_len))
 
         self.ema_cold_sec_per_1k: float | None = None
         self.ema_base_r_sec: float | None = None
         self.n_warm_obs: int = 0
         self.n_cold_obs: int = 0
+        self._warm_sec_per_tok: list[float] = []
+        self._warm_out_toks: list[int] = []
+        self._warm_raw_lat: list[float] = []
+        self._cold_samples: list[tuple[float, float, int]] = []  # (latency_sec, tok_k, out_toks)
+        self._sec_per_out_tok: float | None = None
+
+    @staticmethod
+    def _quantile(vals: list[float], q: float) -> float:
+        s = sorted(vals)
+        idx = int(round(q * (len(s) - 1)))
+        idx = max(0, min(len(s) - 1, idx))
+        return float(s[idx])
 
     def reset(self) -> None:
         self.ema_cold_sec_per_1k = None
         self.ema_base_r_sec = None
         self.n_warm_obs = 0
         self.n_cold_obs = 0
+        self._warm_sec_per_tok.clear()
+        self._warm_out_toks.clear()
+        self._warm_raw_lat.clear()
+        self._cold_samples.clear()
+        self._sec_per_out_tok = None
+
+    def _recompute_estimates(self) -> None:
+        if self._warm_sec_per_tok and self._warm_out_toks:
+            rate = self._quantile(self._warm_sec_per_tok, 0.20)
+            med_out = self._quantile([float(x) for x in self._warm_out_toks], 0.50)
+            self._sec_per_out_tok = max(1e-6, rate)
+            self.ema_base_r_sec = max(1e-4, self._sec_per_out_tok * max(1.0, med_out))
+        elif self._warm_raw_lat:
+            self._sec_per_out_tok = None
+            self.ema_base_r_sec = max(1e-4, self._quantile(self._warm_raw_lat, 0.20))
+
+        if self._cold_samples and self.ema_base_r_sec is not None:
+            p_per_1k_vals: list[float] = []
+            for lat, tok_k, out_toks in self._cold_samples:
+                if self._sec_per_out_tok is not None and out_toks > 0:
+                    r_req = self._sec_per_out_tok * float(out_toks)
+                else:
+                    r_req = self.ema_base_r_sec
+                obs_p = max(1e-4, lat - r_req) / tok_k
+                p_per_1k_vals.append(obs_p)
+            self.ema_cold_sec_per_1k = max(1e-4, self._quantile(p_per_1k_vals, 0.50))
 
     def estimate_pr(self, prompt_tokens: int) -> tuple[float, float]:
         """Return (P_est, R_est) for a request of prompt_tokens length."""
@@ -70,34 +114,36 @@ class DampedPhysicsCalibrator:
         prefix_hit: bool,
         prefill_sec: float | None = None,
         decode_sec: float | None = None,
+        output_tokens: int = 0,
     ) -> None:
-        """Update damped online (P, R) estimates from a completed upstream LLM call."""
+        """Update concurrency-safe online (P, R) estimates from a completed upstream LLM call."""
         if not self.auto_calibrate or latency_sec <= 0.0:
             return
         tok_k = max(0.25, float(max(1, prompt_tokens)) / 1024.0)
+        out_t = max(0, int(output_tokens))
         if prefix_hit:
-            obs_r = max(1e-4, float(latency_sec))
             self.n_warm_obs += 1
-            alpha_r = max(self.ema_min_alpha, 1.0 / self.n_warm_obs)
-            if self.ema_base_r_sec is None:
-                self.ema_base_r_sec = obs_r
-            else:
-                self.ema_base_r_sec = (1.0 - alpha_r) * self.ema_base_r_sec + alpha_r * obs_r
+            self._warm_raw_lat.append(max(1e-4, float(latency_sec)))
+            if len(self._warm_raw_lat) > self.window_len:
+                self._warm_raw_lat.pop(0)
+            if out_t > 0:
+                self._warm_sec_per_tok.append(max(1e-6, float(latency_sec) / float(out_t)))
+                self._warm_out_toks.append(out_t)
+                if len(self._warm_sec_per_tok) > self.window_len:
+                    self._warm_sec_per_tok.pop(0)
+                    self._warm_out_toks.pop(0)
+            self._recompute_estimates()
         else:
+            self.n_cold_obs += 1
+            self._cold_samples.append((float(latency_sec), tok_k, out_t))
+            if len(self._cold_samples) > self.window_len:
+                self._cold_samples.pop(0)
             if self.ema_base_r_sec is not None:
-                obs_p_sec = max(1e-4, float(latency_sec) - self.ema_base_r_sec)
-                obs_p_per_1k = obs_p_sec / tok_k
-                self.n_cold_obs += 1
-                alpha_p = max(self.ema_min_alpha, 1.0 / self.n_cold_obs)
-                if self.ema_cold_sec_per_1k is None:
-                    self.ema_cold_sec_per_1k = obs_p_per_1k
-                else:
-                    self.ema_cold_sec_per_1k = (1.0 - alpha_p) * self.ema_cold_sec_per_1k + alpha_p * obs_p_per_1k
+                self._recompute_estimates()
             elif prefill_sec is not None and decode_sec is not None and prefill_sec > 0.0 and decode_sec > 0.0:
                 self.n_warm_obs = max(1, self.n_warm_obs)
                 self.ema_base_r_sec = max(1e-4, float(decode_sec))
-                self.n_cold_obs = max(1, self.n_cold_obs)
-                self.ema_cold_sec_per_1k = max(1e-4, float(prefill_sec)) / tok_k
+                self.ema_cold_sec_per_1k = max(1e-4, float(prefill_sec) / tok_k)
 
     def snapshot(self, ref_tokens: int = 4096) -> CalibratorSnapshot:
         pr = None
@@ -110,7 +156,6 @@ class DampedPhysicsCalibrator:
             n_cold_obs=self.n_cold_obs,
             estimated_pr_at_4k=pr,
         )
-
 
 @dataclass(slots=True)
 class VLLMMetricsSnapshot:
