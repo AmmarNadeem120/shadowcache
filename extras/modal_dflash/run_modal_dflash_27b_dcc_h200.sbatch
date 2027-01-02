@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=sc_modal_df_h200
 #SBATCH --account=coursesf26ece685
-#SBATCH --partition=scavenger-h200
+#SBATCH --partition=scavenger
 #SBATCH --nodes=1
 #SBATCH --gres=gpu:h200:1
 #SBATCH --cpus-per-task=12
