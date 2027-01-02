@@ -1,0 +1,6 @@
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 1047.95it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/users/san53/shadowcache/shadowcache/embedder.py:77: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  self.dim = int(self._model.get_sentence_embedding_dimension() or 384)
+[NarrativeQA] Loaded 8 docs (mean_chars=48118, q_per_doc=4)
+[s=42 bypass          ] wall=255.70s | p95= 9639.1ms | sem=  0.0% | kv= 86.7% | uncached=   474921 | F1=0.689 | HHI=0.000 | J=153375.4
