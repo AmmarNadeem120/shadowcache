@@ -1,0 +1,66 @@
+=== DCC GPU Queue & ETA Report (2027-01-02 14:10:13 UTC) | host=dcc-login-03 | user=san53 ===
+
+--- 1. Your Jobs & Slurm Estimated Start Times ---
+  (No active or pending jobs for this user.)
+
+--- 3. Live Node GPU Availability (6000_ada / 6000_ada_generation / a6000 / h200) ---
+  NODE                      PARTITIONS                   STATE        GPU_TYPE                FREE/TOT FREE_MEM_GB
+  dcc-allenlab-gpu-ferc-s-ab32-15 scavenger-gpu                MIXED+PLANNED 6000_ada_generation       8/8           543G  <-- READY
+  dcc-carlsonlab-gpu-ferc-s-h36-15 scavenger-gpu                MIXED+PLANNED a6000                     0/4           339G
+  dcc-h200-gpu-ferc-l-ac46-1 scavenger-h200               MIXED        h200                      0/8           751G
+  dcc-h200-gpu-ferc-l-ac46-9 scavenger-h200               MIXED        h200                      0/8           597G
+  dcc-h200-gpu-ferc-l-ac46-17 scavenger-h200               MIXED+PLANNED h200                      1/8          1125G
+  dcc-h200-gpu-ferc-l-ac46-25 scavenger-h200               MIXED        h200                      0/8          1053G
+  dcc-h200-gpu-ferc-l-e36-1 scavenger-h200               MIXED+PLANNED h200                      0/8          1009G
+  dcc-h200-gpu-ferc-l-e36-9 scavenger-h200               MIXED+PLANNED h200                      0/8          1081G
+  dcc-h200-gpu-ferc-l-e36-17 scavenger-h200               MIXED        h200                      0/8           897G
+  dcc-h200-gpu-ferc-l-e36-25 scavenger-h200               MIXED+PLANNED h200                      0/8           925G
+  dcc-h200-gpu-ferc-l-e36-33 scavenger-h200               MIXED+PLANNED h200                      0/8           708G
+  dcc-honglab-gpu-01        scavenger-gpu                MIXED+PLANNED 5000_ada                  0/1            77G
+  dcc-majoroslab-gpu-ferc-a-r32-34 scavenger-gpu                MIXED        6000_ada                  0/4           343G
+  dcc-majoroslab-gpu-ferc-g-r32-29 scavenger-gpu                MIXED+PLANNED 6000_ada                  0/4           375G
+  dcc-plusds-gpu-01         scavenger-gpu                MIXED        5000_ada                  0/1            37G
+  dcc-plusds-gpu-02         scavenger-gpu                MIXED+PLANNED 5000_ada                  0/1            85G
+  dcc-plusds-gpu-03         scavenger-gpu                MIXED+PLANNED 5000_ada                  0/1            85G
+  dcc-rental-gpu-01         scavenger-gpu                MIXED+PLANNED 5000_ada                  0/1            87G
+  dcc-wrapplab-gpu-ferc-g-aa32-13 scavenger-gpu                MIXED+PLANNED 5000_ada                  0/4           463G
+
+--- 4. Running Jobs Holding Target GPUs (Sorted by Soonest Release) ---
+  TIME_LEFT     END_TIME             NODE                     PARTITION       GPUS USER              JOBID NAME
+  25:03         2027-01-02T09:35:16  dcc-h200-gpu-ferc-l-ac46-25 h200-hp            1 za66           65520335 osd045
+  29:25         2027-01-02T09:39:39  dcc-h200-gpu-ferc-l-e36-1 scavenger-h200     2 gk149          65265197 jitsihc128-s16
+  34:32         2027-01-02T09:44:45  dcc-h200-gpu-ferc-l-ac46-9 scavenger-h200     1 wl314          65515886 we_pf
+  1:49:55       2027-01-02T11:00:08  dcc-h200-gpu-ferc-l-e36-9 h200-hp            1 za66           65522083 osd046
+  2:11:20       2027-01-02T11:21:33  dcc-h200-gpu-ferc-l-ac46-9 scavenger-h200     1 ys328          65518296 SFT4RL_q7k_rl_none_s
+  2:20:35       2027-01-02T11:30:48  dcc-h200-gpu-ferc-l-ac46-9 scavenger-h200     1 ys328          65518297 SFT4RL_q7k_rl_none_s
+  2:21:32       2027-01-02T11:31:45  dcc-h200-gpu-ferc-l-ac46-17 scavenger-h200     1 mn141        65403787_40 imask_cv5
+  2:33:11       2027-01-02T11:43:24  dcc-carlsonlab-gpu-ferc-s-h36-15 scavenger-gpu      1 xy162          65442347 av-chat
+  3:12:54       2027-01-02T12:23:07  dcc-h200-gpu-ferc-l-e36-33 scavenger-h200     1 ys328          65518298 SFT4RL_q7k_rl_lr060_
+  3:28:17       2027-01-02T12:38:30  dcc-h200-gpu-ferc-l-e36-33 scavenger-h200     1 ys328          65494069 SFT4RL_stP37_dose
+  3:42:05       2027-01-02T12:52:19  dcc-h200-gpu-ferc-l-e36-9 scavenger-h200     2 gk149          65265195 jitsihc128-s4
+  3:45:17       2027-01-02T12:55:30  dcc-h200-gpu-ferc-l-e36-9 scavenger-h200     1 ys328          65494719 SFT4RL_stX1_arms
+  3:47:11       2027-01-02T12:57:24  dcc-h200-gpu-ferc-l-e36-1 h200-hp            1 ch594          65525123 DR122-fit-O.20261225
+  3:47:13       2027-01-02T12:57:26  dcc-h200-gpu-ferc-l-e36-9 h200-hp            1 ch594          65525121 DR122-fit-O.20261224
+  3:47:15       2027-01-02T12:57:28  dcc-h200-gpu-ferc-l-e36-17 h200-hp            1 ch594          65525125 DR122-fit-O.20261226
+  3:49:10       2027-01-02T12:59:24  dcc-h200-gpu-ferc-l-ac46-17 scavenger-h200     2 gk149          65260026 jitsihc-s4
+  4:00:15       2027-01-02T13:10:29  dcc-h200-gpu-ferc-l-e36-1 scavenger-h200     2 gk149          65180873 jitsihc-s16
+  4:05:34       2027-01-02T13:15:47  dcc-h200-gpu-ferc-l-e36-33 scavenger-h200     1 mn141        65403787_41 imask_cv5
+  4:13:49       2027-01-02T13:24:02  dcc-h200-gpu-ferc-l-e36-25 scavenger-h200     1 mn141        65403787_42 imask_cv5
+  4:14:06       2027-01-02T13:24:19  dcc-h200-gpu-ferc-l-e36-25 scavenger-h200     1 mn141        65403787_43 imask_cv5
+  4:19:14       2027-01-02T13:29:27  dcc-h200-gpu-ferc-l-ac46-1 scavenger-h200     1 mn141        65403787_44 imask_cv5
+  4:21:05       2027-01-02T13:31:18  dcc-h200-gpu-ferc-l-ac46-1 scavenger-h200     1 mn141        65403787_45 imask_cv5
+  4:50:23       2027-01-02T14:00:36  dcc-h200-gpu-ferc-l-ac46-25 scavenger-h200     1 mn141        65403787_46 imask_cv5
+  4:54:20       2027-01-02T14:04:33  dcc-h200-gpu-ferc-l-ac46-1 scavenger-h200     1 mn141        65403787_47 imask_cv5
+  4:54:53       2027-01-02T14:05:06  dcc-h200-gpu-ferc-l-e36-17 scavenger-h200     1 ys328          65518426 SFT4RL_q7k_design
+  5:02:38       2027-01-02T14:12:51  dcc-wrapplab-gpu-ferc-g-aa32-13 scavenger-gpu      2 xy162          65455478 av-chat
+  5:12:16       2027-01-02T14:22:29  dcc-wrapplab-gpu-ferc-g-aa32-13 scavenger-gpu      2 xy162          65497964 av-chat
+  5:35:40       2027-01-02T14:45:53  dcc-h200-gpu-ferc-l-ac46-9 scavenger-h200     1 ys328          65489568 SFT4RL_stL5_up4s
+  6:39:56       2027-01-02T15:50:09  dcc-carlsonlab-gpu-ferc-s-h36-15 scavenger-gpu      1 aam131         65398271 bc2_pep_evonb_cyc
+  6:39:56       2027-01-02T15:50:09  dcc-carlsonlab-gpu-ferc-s-h36-15 scavenger-gpu      1 aam131         65398272 bc2_pep_evonb_lin
+
+--- 5. Earliest GPU Availability Windows (Upper Bound from Time Limits) ---
+  6000_ada (1x4)                : <=  23.2h (by 2027-01-03T08:24:04) on dcc-majoroslab-gpu-ferc-g-r32-29
+  6000_ada_generation (1x4)     : NOW on dcc-allenlab-gpu-ferc-s-ab32-15
+  h200 (1x2)                    : <=   0.5h (by 2027-01-02T09:39:39) on dcc-h200-gpu-ferc-l-e36-1
+  h200 (1x4)                    : <=   3.8h (by 2027-01-02T12:55:30) on dcc-h200-gpu-ferc-l-e36-9
+  a6000 (1x4)                   : <=   6.7h (by 2027-01-02T15:50:09) on dcc-carlsonlab-gpu-ferc-s-h36-15
