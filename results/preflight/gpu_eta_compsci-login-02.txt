@@ -1,14 +1,14 @@
-=== CSL GPU Queue & ETA Report (2027-01-02 00:09:29 UTC) | host=compsci-login-02 | user=san53 ===
+=== CSL GPU Queue & ETA Report (2027-01-02 00:12:45 UTC) | host=compsci-login-02 | user=san53 ===
 
 --- 1. Your Jobs & Slurm Estimated Start Times ---
        JOBID PARTITION       NAME               STATE        PRIO EST_START            LIMIT      GRES                         REASON
-    14472744 compsci-gpu     sc_ml3_675b        PENDING      1248 2027-01-03T01:05:34  12:00:00   gres/gpu:rtx_pro_6000:4      (Resources)
-    14472745 compsci-gpu     sc_ml4_1t_8bw      PENDING      1248 2027-01-03T01:05:34  12:00:00   gres/gpu:rtx_pro_6000:4      (QOSMaxGRESPerUser)
-    14474904 compsci-gpu     sc_devstral2_123b  PENDING      1218 N/A                  4:00:00    gres/gpu:rtx_pro_6000:2      (Dependency)
+    14472744 compsci-gpu     sc_ml3_675b        PENDING      1249 2027-01-03T01:05:34  12:00:00   gres/gpu:rtx_pro_6000:4      (Resources)
+    14472745 compsci-gpu     sc_ml4_1t_8bw      PENDING      1249 2027-01-03T13:10:00  12:00:00   gres/gpu:rtx_pro_6000:4      (Priority)
+    14474904 compsci-gpu     sc_devstral2_123b  PENDING      1218 N/A                  6:00:00    gres/gpu:rtx_pro_6000:2      (Priority)
 
 --- 2. Pending Queue Position Ahead of You ---
-  Job 14472744 (sc_ml3_675b, compsci-gpu, gres/gpu:rtx_pro_6000:4, prio=1248): 0 higher-prio pending ahead on gres/gpu:rtx_pro_6000 (29 total pending on gres/gpu:rtx_pro_6000; 13 ahead in compsci-gpu)
-  Job 14472745 (sc_ml4_1t_8bw, compsci-gpu, gres/gpu:rtx_pro_6000:4, prio=1248): 0 higher-prio pending ahead on gres/gpu:rtx_pro_6000 (29 total pending on gres/gpu:rtx_pro_6000; 13 ahead in compsci-gpu)
+  Job 14472744 (sc_ml3_675b, compsci-gpu, gres/gpu:rtx_pro_6000:4, prio=1249): 0 higher-prio pending ahead on gres/gpu:rtx_pro_6000 (29 total pending on gres/gpu:rtx_pro_6000; 13 ahead in compsci-gpu)
+  Job 14472745 (sc_ml4_1t_8bw, compsci-gpu, gres/gpu:rtx_pro_6000:4, prio=1249): 0 higher-prio pending ahead on gres/gpu:rtx_pro_6000 (29 total pending on gres/gpu:rtx_pro_6000; 13 ahead in compsci-gpu)
   Job 14474904 (sc_devstral2_123b, compsci-gpu, gres/gpu:rtx_pro_6000:2, prio=1218): 2 higher-prio pending ahead on gres/gpu:rtx_pro_6000 (29 total pending on gres/gpu:rtx_pro_6000; 35 ahead in compsci-gpu)
 
 --- 3. Live Node GPU Availability (rtx_pro_6000 Blackwell) ---
@@ -21,12 +21,12 @@
 
 --- 4. Running Jobs Holding Target GPUs (Sorted by Soonest Release) ---
   TIME_LEFT     END_TIME             NODE                     PARTITION       GPUS USER              JOBID NAME
-  1-05:52:34    2027-01-03T01:02:03  compsci-cluster-fitz-46  compsci-gpu        4 yl1139         14391370 b1-pro400-v3
-  1-05:56:05    2027-01-03T01:05:34  compsci-cluster-fitz-45  compsci-gpu        4 yl1139         14391372 maple-g400-v2
-  5-23:50:18    2027-01-07T18:59:47  compsci-cluster-fitz-47  compsci-gpu        1 jh1049         14474867 plusbase-train-plus-
-  5-23:50:18    2027-01-07T18:59:47  compsci-cluster-fitz-49  compsci-gpu        1 jh1049         14474869 plusbase-train-plus-
+  1-05:49:18    2027-01-03T01:02:03  compsci-cluster-fitz-46  compsci-gpu        4 yl1139         14391370 b1-pro400-v3
+  1-05:52:49    2027-01-03T01:05:34  compsci-cluster-fitz-45  compsci-gpu        4 yl1139         14391372 maple-g400-v2
+  5-23:47:02    2027-01-07T18:59:47  compsci-cluster-fitz-47  compsci-gpu        1 jh1049         14474867 plusbase-train-plus-
+  5-23:47:02    2027-01-07T18:59:47  compsci-cluster-fitz-49  compsci-gpu        1 jh1049         14474869 plusbase-train-plus-
 
 --- 5. Earliest GPU Availability Windows (Upper Bound from Time Limits) ---
   rtx_pro_6000 (1x2)            : NOW on compsci-cluster-fitz-47
   rtx_pro_6000 (1x4)            : NOW on compsci-cluster-fitz-48
-  rtx_pro_6000 (2x4)            : <=  29.9h (by 2027-01-03T01:02:03) on compsci-cluster-fitz-48,compsci-cluster-fitz-46
+  rtx_pro_6000 (2x4)            : <=  29.8h (by 2027-01-03T01:02:03) on compsci-cluster-fitz-48,compsci-cluster-fitz-46
