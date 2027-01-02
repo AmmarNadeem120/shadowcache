@@ -1,40 +1,44 @@
-=== CSL GPU Queue & ETA Report (2027-01-01 16:05:11 UTC) | host=compsci-login-01 | user=san53 ===
+=== CSL GPU Queue & ETA Report (2027-01-02 04:34:25 UTC) | host=compsci-login-01 | user=san53 ===
 
 --- 1. Your Jobs & Slurm Estimated Start Times ---
        JOBID PARTITION       NAME               STATE        PRIO EST_START            LIMIT      GRES                         REASON
-    14472743 compsci-gpu     sc_devstral2_123b  PENDING      1227 N/A                  12:00:00   gres/gpu:rtx_pro_6000:2      (Priority)
-    14472744 compsci-gpu     sc_ml3_675b        PENDING      1233 N/A                  12:00:00   gres/gpu:rtx_pro_6000:4      (Priority)
-    14472745 compsci-gpu     sc_ml4_1t_8bw      PENDING      1233 N/A                  12:00:00   gres/gpu:rtx_pro_6000:4      (Priority)
+    14472744 compsci-gpu     sc_ml3_675b        PENDING      1257 2027-01-03T01:05:34  12:00:00   gres/gpu:rtx_pro_6000:4      (QOSMaxGRESPerUser)
+    14472745 compsci-gpu     sc_ml4_1t_8bw      PENDING      1257 2027-01-03T01:05:34  12:00:00   gres/gpu:rtx_pro_6000:4      (QOSMaxGRESPerUser)
+    14477494 compsci-gpu     sc_devstral2_123b  PENDING      1214 N/A                  6:00:00    gres/gpu:rtx_pro_6000:2      (Priority)
+    14477495 compsci-gpu     sc_ms4_119b        PENDING      1214 N/A                  2:00:00    gres/gpu:rtx_pro_6000:1      (Priority)
 
 --- 2. Pending Queue Position Ahead of You ---
-  Job 14472743 (sc_devstral2_123b, compsci-gpu, gres/gpu:rtx_pro_6000:2, prio=1227): 2 higher-prio pending ahead on gres/gpu:rtx_pro_6000 (69 total pending on gres/gpu:rtx_pro_6000; 22 ahead in compsci-gpu)
-  Job 14472744 (sc_ml3_675b, compsci-gpu, gres/gpu:rtx_pro_6000:4, prio=1233): 0 higher-prio pending ahead on gres/gpu:rtx_pro_6000 (69 total pending on gres/gpu:rtx_pro_6000; 20 ahead in compsci-gpu)
-  Job 14472745 (sc_ml4_1t_8bw, compsci-gpu, gres/gpu:rtx_pro_6000:4, prio=1233): 0 higher-prio pending ahead on gres/gpu:rtx_pro_6000 (69 total pending on gres/gpu:rtx_pro_6000; 20 ahead in compsci-gpu)
+  Job 14472744 (sc_ml3_675b, compsci-gpu, gres/gpu:rtx_pro_6000:4, prio=1257): 0 higher-prio pending ahead on gres/gpu:rtx_pro_6000 (31 total pending on gres/gpu:rtx_pro_6000; 21 ahead in compsci-gpu)
+  Job 14472745 (sc_ml4_1t_8bw, compsci-gpu, gres/gpu:rtx_pro_6000:4, prio=1257): 0 higher-prio pending ahead on gres/gpu:rtx_pro_6000 (31 total pending on gres/gpu:rtx_pro_6000; 21 ahead in compsci-gpu)
+  Job 14477494 (sc_devstral2_123b, compsci-gpu, gres/gpu:rtx_pro_6000:2, prio=1214): 2 higher-prio pending ahead on gres/gpu:rtx_pro_6000 (31 total pending on gres/gpu:rtx_pro_6000; 43 ahead in compsci-gpu)
+  Job 14477495 (sc_ms4_119b, compsci-gpu, gres/gpu:rtx_pro_6000:1, prio=1214): 2 higher-prio pending ahead on gres/gpu:rtx_pro_6000 (31 total pending on gres/gpu:rtx_pro_6000; 43 ahead in compsci-gpu)
 
 --- 3. Live Node GPU Availability (rtx_pro_6000 Blackwell) ---
   NODE                      PARTITIONS                   STATE        GPU_TYPE                FREE/TOT FREE_MEM_GB
   compsci-cluster-fitz-45   compsci-gpu                  ALLOCATED    rtx_pro_6000              0/4           483G
   compsci-cluster-fitz-46   compsci-gpu                  ALLOCATED    rtx_pro_6000              0/4           483G
-  compsci-cluster-fitz-47   compsci-gpu                  MIXED        rtx_pro_6000              1/4           931G
-  compsci-cluster-fitz-48   compsci-gpu                  MIXED        rtx_pro_6000              0/4           523G
-  compsci-cluster-fitz-49   compsci-gpu                  MIXED        rtx_pro_6000              1/4           675G
+  compsci-cluster-fitz-47   compsci-gpu                  MIXED+PLANNED rtx_pro_6000              0/4           911G
+  compsci-cluster-fitz-48   compsci-gpu                  MIXED        rtx_pro_6000              0/4           999G
+  compsci-cluster-fitz-49   compsci-gpu                  MIXED        rtx_pro_6000              0/4           999G
 
 --- 4. Running Jobs Holding Target GPUs (Sorted by Soonest Release) ---
   TIME_LEFT     END_TIME             NODE                     PARTITION       GPUS USER              JOBID NAME
-  9:08:57       2027-01-01T20:14:08  compsci-cluster-fitz-47  compsci-gpu        1 qj23           14471264 llama-b
-  11:38:05      2027-01-01T22:43:16  compsci-cluster-fitz-47  compsci-gpu        1 san53          14472154 rdg-ml-mis
-  11:38:05      2027-01-01T22:43:16  compsci-cluster-fitz-47  compsci-gpu        1 san53          14472155 rdg-ml-q14
-  11:54:11      2027-01-01T22:59:22  compsci-cluster-fitz-48  compsci-gpu        1 yc736          14472527 batch-20
-  11:54:11      2027-01-01T22:59:22  compsci-cluster-fitz-48  compsci-gpu        1 yc736          14472533 batch-25
-  11:54:11      2027-01-01T22:59:22  compsci-cluster-fitz-48  compsci-gpu        1 yc736          14472539 batch-30
-  11:54:11      2027-01-01T22:59:22  compsci-cluster-fitz-49  compsci-gpu        1 yc736          14472545 batch-35
-  11:54:11      2027-01-01T22:59:22  compsci-cluster-fitz-49  compsci-gpu        1 yc736          14472551 batch-40
-  1-04:24:03    2027-01-02T15:29:14  compsci-cluster-fitz-49  compsci-gpu        1 cy232          14467233 mg_excerpts_fit
-  1-13:56:52    2027-01-03T01:02:03  compsci-cluster-fitz-46  compsci-gpu        4 yl1139         14391370 b1-pro400-v3
-  1-14:00:23    2027-01-03T01:05:34  compsci-cluster-fitz-45  compsci-gpu        4 yl1139         14391372 maple-g400-v2
-  2-10:10:49    2027-01-03T21:16:00  compsci-cluster-fitz-48  compsci-gpu        1 jh1049         14465120 depth-train
+  3:39:50       2027-01-02T03:14:15  compsci-cluster-fitz-47  compsci-gpu        1 san53          14474918 rdg-fin-mis
+  3:50:50       2027-01-02T03:25:15  compsci-cluster-fitz-47  compsci-gpu        1 zt81           14476729 rr-rua
+  5:39:50       2027-01-02T05:14:15  compsci-cluster-fitz-48  compsci-gpu        1 san53          14474919 rdg-fin-q14
+  7:37:50       2027-01-02T07:12:15  compsci-cluster-fitz-48  compsci-gpu        1 xy162          14462681 av-chat
+  7:37:50       2027-01-02T07:12:15  compsci-cluster-fitz-48  compsci-gpu        1 xy162          14462682 av-chat
+  7:37:50       2027-01-02T07:12:15  compsci-cluster-fitz-49  compsci-gpu        1 xy162          14462683 av-chat
+  9:29:30       2027-01-02T09:03:55  compsci-cluster-fitz-48  compsci-gpu        1 xy162          14462684 av-chat
+  9:35:51       2027-01-02T09:10:16  compsci-cluster-fitz-47  compsci-gpu        1 xy162          14462685 av-chat
+  1-01:27:38    2027-01-03T01:02:03  compsci-cluster-fitz-46  compsci-gpu        4 yl1139         14391370 b1-pro400-v3
+  1-01:31:09    2027-01-03T01:05:34  compsci-cluster-fitz-45  compsci-gpu        4 yl1139         14391372 maple-g400-v2
+  2-20:59:59    2027-01-04T20:34:24  compsci-cluster-fitz-49  compsci-gpu        1 jh1049         14475212 seal-train
+  4-20:57:28    2027-01-06T20:31:53  compsci-cluster-fitz-49  compsci-gpu        1 jh1049         14475202 plusseed-train-plus-
+  5-19:25:22    2027-01-07T18:59:47  compsci-cluster-fitz-47  compsci-gpu        1 jh1049         14474867 plusbase-train-plus-
+  5-19:25:22    2027-01-07T18:59:47  compsci-cluster-fitz-49  compsci-gpu        1 jh1049         14474869 plusbase-train-plus-
 
 --- 5. Earliest GPU Availability Windows (Upper Bound from Time Limits) ---
-  rtx_pro_6000 (1x2)            : <=   9.1h (by 2027-01-01T20:14:08) on compsci-cluster-fitz-47
-  rtx_pro_6000 (1x4)            : <=  11.6h (by 2027-01-01T22:43:16) on compsci-cluster-fitz-47
-  rtx_pro_6000 (2x4)            : <=  28.4h (by 2027-01-02T15:29:14) on compsci-cluster-fitz-47,compsci-cluster-fitz-49
+  rtx_pro_6000 (1x2)            : <=   3.8h (by 2027-01-02T03:25:15) on compsci-cluster-fitz-47
+  rtx_pro_6000 (1x4)            : <=   9.5h (by 2027-01-02T09:03:55) on compsci-cluster-fitz-48
+  rtx_pro_6000 (2x4)            : <=  25.5h (by 2027-01-03T01:02:03) on compsci-cluster-fitz-48,compsci-cluster-fitz-46
