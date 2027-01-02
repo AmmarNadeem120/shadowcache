@@ -1,0 +1,86 @@
+=== Cluster Status Snapshot: 2027-01-02T11:18:31Z on compsci-login-02 ===
+
+=== 1. Active Queue (squeue -u san53) ===
+     JOBID      PARTITION               NAME    STATE       TIME  NODES          TRES_PER_NODE       NODELIST(REASON)
+  14472744    compsci-gpu        sc_ml3_675b  PENDING       0:00      2 gres/gpu:rtx_pro_6000:    (QOSMaxGRESPerUser)
+  14472745    compsci-gpu      sc_ml4_1t_8bw  PENDING       0:00      2 gres/gpu:rtx_pro_6000:    (QOSMaxGRESPerUser)
+  14477494    compsci-gpu  sc_devstral2_123b  RUNNING    2:53:01      1 gres/gpu:rtx_pro_6000: compsci-cluster-fitz-47
+
+=== 2. Estimated Start Times (squeue -u san53 --start) ===
+     JOBID               NAME    STATE           START_TIME  NODES       NODELIST(REASON)
+  14472744        sc_ml3_675b  PENDING  2027-01-03T01:05:34      2    (QOSMaxGRESPerUser)
+  14472745      sc_ml4_1t_8bw  PENDING  2027-01-03T01:05:34      2    (QOSMaxGRESPerUser)
+
+=== 3. Recent Job History (sacct today) ===
+    14472744          sc_ml3_675b     compsci-gpu        PENDING     00:00:00      0:0 
+    14472745        sc_ml4_1t_8bw     compsci-gpu        PENDING     00:00:00      0:0 
+    14474918          rdg-fin-mis     compsci-gpu      COMPLETED     05:52:47      0:0 
+    14474919          rdg-fin-q14     compsci-gpu      COMPLETED     08:51:08      0:0 
+    14477494    sc_devstral2_123b     compsci-gpu        RUNNING     02:53:01      0:0 
+    14477495          sc_ms4_119b     compsci-gpu      COMPLETED     00:38:47      0:0 
+
+=== 4. Tail of Most Recent Active Logs ===
+--- logs/vllm_devstral2_14477494.log (last 15 lines) ---
+INFO:     127.0.0.1:50674 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60146 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50674 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34998 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50674 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60146 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52652 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50674 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50674 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60146 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52652 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=2954861) INFO 01-02 06:18:04 [loggers.py:347] Engine 000: Avg prompt throughput: 1845.6 tokens/s, Avg generation throughput: 11.8 tokens/s, Running: 2 reqs, Waiting: 1 reqs, Finished: 14 reqs, GPU KV cache usage: 45.8%, Prefix cache hit rate: 82.6%
+INFO:     127.0.0.1:34998 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60146 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50674 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+--- logs/sc_devstral2_123b_14477494.out (last 15 lines) ---
+[s=46 direct_only     ] wall=197.59s | p95=10206.3ms | sem= 39.7% | kv= 82.6% | uncached=   377439 | F1=0.698 | HHI=0.219 | J=118576.9
+[s=46 shadowcache     ] wall=197.76s | p95= 9972.7ms | sem= 33.7% | kv= 83.6% | uncached=   377940 | F1=0.688 | HHI=0.273 | J=118665.7
+[s=47 bypass          ] wall=266.20s | p95= 9021.0ms | sem=  0.0% | kv= 86.3% | uncached=   488799 | F1=0.689 | HHI=0.000 | J=159723.5
+[s=47 lfu             ] wall=182.92s | p95= 9744.2ms | sem= 46.0% | kv= 82.1% | uncached=   348768 | F1=0.685 | HHI=0.188 | J=109746.1
+[s=47 doc_lfu         ] wall=145.97s | p95= 7175.8ms | sem= 39.7% | kv= 87.9% | uncached=   262538 | F1=0.673 | HHI=0.219 | J=87576.4
+[s=47 direct_only     ] wall=179.24s | p95=10466.4ms | sem= 42.7% | kv= 84.1% | uncached=   333936 | F1=0.678 | HHI=0.227 | J=107528.0
+[s=47 shadowcache     ] wall=161.20s | p95= 8034.7ms | sem= 39.7% | kv= 86.2% | uncached=   294897 | F1=0.687 | HHI=0.336 | J=96708.7
+[s=48 bypass          ] wall=330.23s | p95=11417.2ms | sem=  0.0% | kv= 82.4% | uncached=   636386 | F1=0.670 | HHI=0.000 | J=198136.7
+[s=48 lfu             ] wall=229.06s | p95=11991.5ms | sem= 45.3% | kv= 77.0% | uncached=   457504 | F1=0.664 | HHI=0.180 | J=137448.0
+[s=48 doc_lfu         ] wall=173.53s | p95=10554.4ms | sem= 41.0% | kv= 84.6% | uncached=   328543 | F1=0.663 | HHI=0.289 | J=104113.6
+[s=48 direct_only     ] wall=157.82s | p95=10411.6ms | sem= 43.7% | kv= 85.6% | uncached=   291399 | F1=0.669 | HHI=0.227 | J=94700.5
+[s=48 shadowcache     ] wall=108.93s | p95= 5569.0ms | sem= 38.0% | kv= 92.0% | uncached=   180773 | F1=0.675 | HHI=0.266 | J=65343.7
+[s=49 bypass          ] wall=285.24s | p95=10586.4ms | sem=  0.0% | kv= 84.9% | uncached=   536288 | F1=0.679 | HHI=0.000 | J=171125.1
+[s=49 lfu             ] wall=216.56s | p95=11153.9ms | sem= 50.0% | kv= 75.9% | uncached=   427772 | F1=0.677 | HHI=0.180 | J=129925.7
+[s=49 doc_lfu         ] wall=157.86s | p95= 9750.0ms | sem= 44.7% | kv= 85.2% | uncached=   292225 | F1=0.679 | HHI=0.258 | J=94727.2
+--- logs/sc_ms4_119b_14477495.out (last 15 lines) ---
+[s=51 bypass          ] wall= 46.02s | p95= 1251.7ms | sem=  0.0% | kv= 85.2% | uncached=   541759 | F1=0.732 | HHI=0.000 | J=13793.4
+[s=51 lfu             ] wall= 31.40s | p95= 1459.8ms | sem= 48.0% | kv= 76.4% | uncached=   458608 | F1=0.739 | HHI=0.156 | J= 9428.8
+[s=51 doc_lfu         ] wall= 25.95s | p95= 1020.1ms | sem= 38.7% | kv= 87.4% | uncached=   284183 | F1=0.724 | HHI=0.352 | J= 7781.1
+[s=51 direct_only     ] wall= 27.48s | p95= 1251.2ms | sem= 43.3% | kv= 83.7% | uncached=   341340 | F1=0.759 | HHI=0.211 | J= 8228.6
+[s=51 shadowcache     ] wall= 23.80s | p95=  947.4ms | sem= 42.3% | kv= 88.1% | uncached=   256005 | F1=0.747 | HHI=0.242 | J= 7138.2
+
+Saved results to results/mistral_small4_119b_cp4_10seed/bench_mistralai_Mistral-Small-4-119B-2603-NVFP4_narrativeqa_predictable_sequences_s42_43_44_45_46_47_48_49_50_51.csv and results/mistral_small4_119b_cp4_10seed/bench_mistralai_Mistral-Small-4-119B-2603-NVFP4_narrativeqa_predictable_sequences_s42_43_44_45_46_47_48_49_50_51.json
+[main 955841e] Results: Mistral-Small-4-119B (job 14477495, rc=0)
+ 6 files changed, 1241 insertions(+), 881 deletions(-)
+ create mode 100644 results/mistral_small4_119b_cp4_10seed/bench_stdout_14477495.log
+ create mode 100644 results/mistral_small4_119b_cp4_10seed/gpu_info_14477495.csv
+ create mode 100644 results/mistral_small4_119b_cp4_10seed/run_status_14477495.txt
+ create mode 100644 results/mistral_small4_119b_cp4_10seed/vllm_tail_14477495.log
+Current branch main is up to date.
+[git_sync_results] Pushed 'Results: Mistral-Small-4-119B (job 14477495, rc=0)' to origin/main.
+--- logs/vllm_ms4_14477495.log (last 15 lines) ---
+(EngineCore pid=2924272) INFO 01-02 01:46:17 [core.py:1982] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=2924272) INFO 01-02 01:46:17 [core.py:2015] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=2924272) INFO 01-02 01:46:17 [core.py:1800] [shutdown] EngineCore: exiting busy loop
+(APIServer pid=2924134) INFO 01-02 01:46:17 [core_client.py:843] [shutdown] MPClient: engine manager stopped
+(APIServer pid=2924134) INFO 01-02 01:46:17 [core_client.py:844] [shutdown] MPClient: cleaning up background resources
+(APIServer pid=2924134) INFO 01-02 01:46:17 [core_client.py:846] [shutdown] MPClient: complete
+(APIServer pid=2924134) INFO 01-02 01:46:17 [async_llm.py:993] Engine core gone during shutdown; output handler exiting
+(APIServer pid=2924134) INFO 01-02 01:46:17 [launcher.py:311] [shutdown] API server: engine client stopped
+(APIServer pid=2924134) INFO 01-02 01:46:17 [launcher.py:318] [shutdown] API server: signalling HTTP server shutdown
+(APIServer pid=2924134) INFO 01-02 01:46:17 [launcher.py:341] [shutdown] API server: shutting down FastAPI HTTP server
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+/home/users/san53/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
